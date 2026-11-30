@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Absensi Digital",
+  "description": "Aplikasi Sistem Absensi Digital Sekolah berbasis React yang terhubung langsung ke Google Sheets melalui Google Apps Script Web App API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
