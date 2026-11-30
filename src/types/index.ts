@@ -73,6 +73,8 @@ export interface UserSession {
 
 export type AttendanceMode = 'DATANG' | 'PULANG';
 
+export type GasAttendanceMode = 'masuk' | 'pulang';
+
 export type AttendanceStatus =
   | 'Hadir'
   | 'Sakit'

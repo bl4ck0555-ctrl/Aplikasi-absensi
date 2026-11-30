@@ -3,6 +3,7 @@ import {
   AbsensiRecord,
   AppDatabase,
   AttendanceMode,
+  GasAttendanceMode,
   HariLibur,
   JadwalHarian,
   Kelas,
@@ -591,12 +592,18 @@ export interface ManualAbsensiEntry {
   pulang?: boolean;
 }
 
+function toGasAttendanceMode(
+  mode: AttendanceMode | GasAttendanceMode
+): GasAttendanceMode {
+  return mode === 'PULANG' || mode === 'pulang' ? 'pulang' : 'masuk';
+}
+
 export async function submitAbsensiManualApi(
   apiUrl: string,
   payload: {
     records: ManualAbsensiEntry[];
     tanggal: string;
-    mode: AttendanceMode;
+    mode: AttendanceMode | GasAttendanceMode;
     input_oleh: string;
   }
 ): Promise<Record<string, unknown>> {
@@ -604,7 +611,7 @@ export async function submitAbsensiManualApi(
     action: 'submitAbsensiManual',
     records: payload.records,
     tanggal: payload.tanggal,
-    mode: payload.mode,
+    mode: toGasAttendanceMode(payload.mode),
     input_oleh: payload.input_oleh,
   });
 }
@@ -613,7 +620,7 @@ export async function scanAbsensiApi(
   apiUrl: string,
   payload: {
     nisn: string;
-    mode: AttendanceMode;
+    mode: AttendanceMode | GasAttendanceMode;
     tanggal: string;
     filter_kelas: string;
     input_oleh: string;
@@ -622,7 +629,7 @@ export async function scanAbsensiApi(
   return postGas(apiUrl, {
     action: 'scanAbsensi',
     nisn: payload.nisn.trim(),
-    mode: payload.mode,
+    mode: toGasAttendanceMode(payload.mode),
     tanggal: payload.tanggal,
     filter_kelas: payload.filter_kelas,
     input_oleh: payload.input_oleh,

@@ -240,10 +240,11 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
 
     setSubmittingManual(true);
     try {
+      const apiMode = mode === 'PULANG' ? 'pulang' : 'masuk';
       await submitAbsensiManualApi(apiUrl, {
         records,
         tanggal,
-        mode,
+        mode: apiMode,
         input_oleh: session.nama,
       });
       onNotify(
@@ -272,10 +273,12 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
       processingScanRef.current = true;
       const effectiveFilterKelas = lockedTeacherClass || selectedKelas;
 
+      const apiMode = mode === 'PULANG' ? 'pulang' : 'masuk';
+
       try {
         const res = await scanAbsensiApi(apiUrl, {
           nisn,
-          mode,
+          mode: apiMode,
           tanggal,
           filter_kelas: effectiveFilterKelas,
           input_oleh: session.nama,
