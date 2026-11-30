@@ -83,10 +83,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="w-full bg-white border-b border-slate-200 px-6 py-3.5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+    <div className="min-h-screen bg-[#F4F7FB] flex flex-col max-w-full overflow-x-hidden">
+      <header className="w-full bg-white border-b border-blue-100/80 shadow-xs px-4 sm:px-6 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <SchoolLogo logoUrl={pengaturan.logo_url} schoolName={pengaturan.nama_lembaga} size="sm" />
             <span className="text-sm font-bold text-slate-900 truncate">
               {pengaturan.nama_lembaga}
@@ -99,7 +99,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 type="button"
                 onClick={onSync}
                 disabled={syncing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+                title="Sinkronkan Data"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">Sinkronkan Data</span>
@@ -108,37 +109,38 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <button
               type="button"
               onClick={onOpenConnection}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
             >
               <Database className="w-3.5 h-3.5 text-theme-primary" />
-              <span>{apiUrl ? 'Pengaturan Database' : 'Hubungkan Sheets'}</span>
+              <span className="hidden sm:inline">{apiUrl ? 'Pengaturan Database' : 'Hubungkan Sheets'}</span>
+              <span className="sm:hidden">Database</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Institutional Info */}
-          <div className="lg:col-span-6 space-y-6">
+      <main className="flex-1 flex items-center justify-center px-4 py-6 md:py-10">
+        <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Institutional Info (Hidden on Mobile so Login Box sits centered immediately) */}
+          <div className="hidden md:flex md:col-span-6 flex-col space-y-6">
             <div className="flex items-center gap-4">
               <SchoolLogo logoUrl={pengaturan.logo_url} schoolName={pengaturan.nama_lembaga} size="xl" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-theme-primary tracking-wide">
                   Sistem Absensi Digital
                 </p>
-                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight mt-0.5">
+                <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight leading-tight mt-0.5">
                   {pengaturan.nama_lembaga}
                 </h1>
               </div>
             </div>
 
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-sm lg:text-base text-slate-600 leading-relaxed max-w-xl">
               {pengaturan.teks_sambutan ||
                 'Portal absensi terpadu yang terhubung langsung dengan basis data Google Sheets sekolah secara real-time.'}
             </p>
 
-            <div className="border-t border-slate-200 pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div className="border-t border-slate-200 pt-5 grid grid-cols-2 gap-4 text-xs text-slate-600">
               <div>
                 <p className="font-semibold text-slate-900">Alamat Lembaga</p>
                 <p className="mt-1 leading-relaxed">{pengaturan.alamat_sekolah || 'Belum diatur di pengaturan'}</p>
@@ -151,9 +153,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           {/* Right Login Card */}
-          <div className="lg:col-span-6">
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 max-w-md mx-auto lg:ml-auto w-full">
-              <div className="mb-6">
+          <div className="md:col-span-6 w-full">
+            <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-6 sm:p-8 max-w-md mx-auto md:ml-auto w-full">
+              {/* Compact Mobile School Identity */}
+              <div className="md:hidden flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                <SchoolLogo logoUrl={pengaturan.logo_url} schoolName={pengaturan.nama_lembaga} size="md" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-theme-primary">Sistem Absensi Digital</p>
+                  <p className="text-sm font-bold text-slate-900 truncate">{pengaturan.nama_lembaga}</p>
+                </div>
+              </div>
+
+              <div className="mb-5">
                 <h2 className="text-xl font-bold text-slate-900">Masuk ke Sistem</h2>
                 <p className="text-xs text-slate-500 mt-1">
                   Pilih jenis akun sesuai peran Anda di sekolah.
@@ -162,7 +173,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
               {/* 2 Login Tabs */}
               <div
-                className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-6"
+                className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5"
                 role="tablist"
                 aria-label="Jenis Login"
               >
@@ -174,9 +185,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setActiveTab('siswa');
                     setErrorMsg('');
                   }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                     activeTab === 'siswa'
-                      ? 'bg-white text-slate-900 shadow-xs'
+                      ? 'bg-white text-blue-700 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -191,9 +202,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setActiveTab('staff');
                     setErrorMsg('');
                   }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                     activeTab === 'staff'
-                      ? 'bg-white text-slate-900 shadow-xs'
+                      ? 'bg-white text-blue-700 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -217,8 +228,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               )}
 
               {errorMsg && (
-                <div className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <div className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -239,7 +250,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         onChange={(e) => setNisn(e.target.value)}
                         placeholder="Contoh: 0123456789"
                         disabled={submitting}
-                        className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900 font-mono-tabular"
+                        className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-mono-tabular"
                       />
                     </div>
                   </div>
@@ -259,7 +270,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           onChange={(e) => setUsername(e.target.value)}
                           placeholder="Masukkan username"
                           disabled={submitting}
-                          className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
+                          className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
                         />
                       </div>
                     </div>
@@ -278,7 +289,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Masukkan password"
                           disabled={submitting}
-                          className="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
+                          className="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
                         />
                         <button
                           type="button"
@@ -296,7 +307,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
+                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {activeTab === 'siswa' ? 'Masuk sebagai Siswa' : 'Masuk sebagai Guru / Admin'}

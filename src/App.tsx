@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GasConnectionModal } from './components/GasConnectionModal';
 import { Header } from './components/Header';
 import { LoginPage } from './components/LoginPage';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Sidebar, getAllowedPagesForRole } from './components/Sidebar';
 import { ToastContainer } from './components/Toast';
 import { DEFAULT_JADWAL, DEFAULT_PENGATURAN, applyThemeToDocument } from './constants/themes';
@@ -47,7 +48,6 @@ export default function App() {
   const [db, setDb] = useState<AppDatabase>(() => getCachedDatabase() || EMPTY_DB);
   const [session, setSession] = useState<UserSession | null>(() => getStoredSession());
   const [activePage, setActivePage] = useState<NavPage>('dashboard');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -145,7 +145,6 @@ export default function App() {
     setSession(null);
     setStoredSession(null);
     setActivePage('dashboard');
-    setMobileMenuOpen(false);
     notify('info', 'Anda telah keluar dari aplikasi');
   };
 
@@ -280,30 +279,37 @@ export default function App() {
           onLoginSuccess={handleLoginSuccess}
         />
       ) : (
-        <div className="min-h-screen flex bg-slate-50">
+        <div className="min-h-screen w-full max-w-full overflow-x-hidden md:flex md:h-screen md:overflow-hidden bg-[#F4F7FB]">
           <Sidebar
             role={session.role}
             activePage={activePage}
             pengaturan={db.pengaturan}
-            mobileOpen={mobileMenuOpen}
-            onCloseMobile={() => setMobileMenuOpen(false)}
             onSelectPage={setActivePage}
             onLogout={handleLogout}
           />
 
-          <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex-1 min-w-0 flex flex-col max-w-full md:h-screen md:overflow-y-auto bg-[#F4F7FB]">
             <Header
               activePage={activePage}
               pengaturan={db.pengaturan}
               session={session}
               syncing={syncing}
-              onOpenMobileMenu={() => setMobileMenuOpen(true)}
               onSyncData={() => void syncFromSheets(apiUrl, false)}
               onOpenConnectionModal={() => setConnectionModalOpen(true)}
             />
 
-            <main className="flex-1 p-4 sm:p-6 lg:p-8">{renderPage()}</main>
+            <main className="flex-1 px-3.5 py-4 md:p-6 lg:p-8 pb-24 md:pb-8">
+              {renderPage()}
+            </main>
           </div>
+
+          <MobileBottomNav
+            role={session.role}
+            activePage={activePage}
+            onSelectPage={setActivePage}
+            onOpenConnectionModal={() => setConnectionModalOpen(true)}
+            onLogout={handleLogout}
+          />
         </div>
       )}
 

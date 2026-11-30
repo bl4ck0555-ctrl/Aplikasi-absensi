@@ -213,41 +213,42 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
   }, [currentYear]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5">
       {/* Top Mode Tabs & Filters */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* 3 Tabs */}
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start">
+          <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
             {(
               [
-                { id: 'harian', label: 'Laporan Harian' },
-                { id: 'mingguan', label: 'Laporan Mingguan' },
-                { id: 'bulanan', label: 'Laporan Bulanan' },
+                { id: 'harian', short: 'Harian', label: 'Laporan Harian' },
+                { id: 'mingguan', short: 'Mingguan', label: 'Laporan Mingguan' },
+                { id: 'bulanan', short: 'Bulanan', label: 'Laporan Bulanan' },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+                className={`px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap text-center ${
                   mode === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-theme-primary text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{tab.short}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             ))}
           </div>
 
           {/* Export Excel Button */}
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => void loadLaporanData()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Muat Ulang
@@ -256,19 +257,19 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
               type="button"
               onClick={openExportDialog}
               disabled={scopedSiswa.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <FileSpreadsheet className="w-4 h-4" />
-              Export Excel (.xlsx)
+              Export Excel
             </button>
           </div>
         </div>
 
         {/* Dynamic Period & Class Filters */}
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
           {lockedTeacherClass ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl text-slate-800">
-              <Lock className="w-3.5 h-3.5 text-slate-500" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-blue-50 border border-blue-100 rounded-xl text-blue-800 self-start">
+              <Lock className="w-3.5 h-3.5 text-blue-600" />
               Kelas {lockedTeacherClass}
             </div>
           ) : (
@@ -276,7 +277,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
               value={kelasFilter}
               onChange={(e) => setKelasFilter(e.target.value)}
               aria-label="Filter kelas laporan"
-              className="px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white"
+              className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
             >
               <option value="ALL">Semua Kelas</option>
               {availableClasses.map((cls) => (
@@ -289,7 +290,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
 
           {mode === 'harian' && (
             <div className="flex items-center gap-2">
-              <label htmlFor="lap-harian" className="text-xs font-medium text-slate-600">
+              <label htmlFor="lap-harian" className="text-xs font-medium text-slate-600 shrink-0">
                 Tanggal:
               </label>
               <input
@@ -297,36 +298,38 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                 type="date"
                 value={dailyDate}
                 onChange={(e) => setDailyDate(e.target.value)}
-                className="px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular bg-white"
+                className="flex-1 sm:flex-none px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono-tabular bg-white focus:outline-none focus:border-blue-600"
               />
             </div>
           )}
 
           {mode === 'mingguan' && (
-            <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="lap-mingguan" className="text-xs font-medium text-slate-600">
-                Tanggal Mulai Minggu:
-              </label>
-              <input
-                id="lap-mingguan"
-                type="date"
-                value={weeklyStartDate}
-                onChange={(e) => setWeeklyStartDate(e.target.value)}
-                className="px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular bg-white"
-              />
-              <span className="text-xs text-slate-500 font-mono-tabular">
-                (Senin {formatIsoToDdMmYyyy(startDate)} – Minggu {formatIsoToDdMmYyyy(endDate)})
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="flex items-center gap-2">
+                <label htmlFor="lap-mingguan" className="text-xs font-medium text-slate-600 shrink-0">
+                  Mulai Minggu:
+                </label>
+                <input
+                  id="lap-mingguan"
+                  type="date"
+                  value={weeklyStartDate}
+                  onChange={(e) => setWeeklyStartDate(e.target.value)}
+                  className="flex-1 sm:flex-none px-3 py-2 text-sm border border-slate-200 rounded-xl font-mono-tabular bg-white focus:outline-none focus:border-blue-600"
+                />
+              </div>
+              <span className="text-[11px] sm:text-xs text-slate-500 font-mono-tabular">
+                (Sen {formatIsoToDdMmYyyy(startDate)} – Min {formatIsoToDdMmYyyy(endDate)})
               </span>
             </div>
           )}
 
           {mode === 'bulanan' && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <select
                 value={selectedBulan}
                 onChange={(e) => setSelectedBulan(Number(e.target.value))}
                 aria-label="Pilih bulan"
-                className="px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white"
+                className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
               >
                 {BULAN_INDONESIA.map((name, idx) => (
                   <option key={name} value={idx + 1}>
@@ -339,7 +342,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                 value={selectedTahun}
                 onChange={(e) => setSelectedTahun(Number(e.target.value))}
                 aria-label="Pilih tahun"
-                className="px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white font-mono-tabular"
+                className="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white font-mono-tabular focus:outline-none focus:border-blue-600"
               >
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>
@@ -353,10 +356,10 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
       </div>
 
       {/* Report Table Viewport */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
             Mengambil data absensi dari Google Sheets...
           </div>
         ) : scopedSiswa.length === 0 ? (
@@ -364,18 +367,75 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
             Tidak ada siswa ditemukan pada kelas terpilih.
           </div>
         ) : mode === 'harian' ? (
-          /* HARIAN DETAIL TABLE */
-          <div className="overflow-x-auto">
-            {(() => {
-              const hol = isDateHoliday(dailyDate, jadwal, hariLibur);
-              const fut = isFutureDate(dailyDate);
-              return (
-                <>
-                  {hol.isHoliday && (
-                    <div className="px-5 py-3 bg-rose-50 border-b border-rose-200 text-xs font-semibold text-rose-700">
-                      Tanggal {formatIsoToDdMmYyyy(dailyDate)} ditandai sebagai Hari Libur: {hol.reason}
-                    </div>
-                  )}
+          /* HARIAN DETAIL (Mobile Cards + Desktop Table) */
+          (() => {
+            const hol = isDateHoliday(dailyDate, jadwal, hariLibur);
+            const fut = isFutureDate(dailyDate);
+            return (
+              <>
+                {hol.isHoliday && (
+                  <div className="px-4 sm:px-5 py-3 bg-rose-50 border-b border-rose-200 text-xs font-semibold text-rose-700">
+                    Tanggal {formatIsoToDdMmYyyy(dailyDate)} ditandai sebagai Hari Libur: {hol.reason}
+                  </div>
+                )}
+
+                {/* Mobile Cards for Harian */}
+                <div className="md:hidden divide-y divide-slate-100">
+                  {scopedSiswa.map((s, idx) => {
+                    const rec = recordLookup.get(`${s.nisn.trim()}::${dailyDate}`);
+                    const statusLabel = hol.isHoliday
+                      ? 'Libur (L)'
+                      : fut
+                        ? '-'
+                        : rec
+                          ? normalizeAttendanceStatus(rec.status)
+                          : 'Alpa';
+
+                    const badgeCls = hol.isHoliday
+                      ? 'bg-rose-100 text-rose-700'
+                      : statusLabel === 'Hadir'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : statusLabel === 'Sakit'
+                          ? 'bg-rose-50 text-rose-700'
+                          : statusLabel === 'Izin'
+                            ? 'bg-amber-50 text-amber-800'
+                            : fut
+                              ? 'bg-slate-100 text-slate-400'
+                              : 'bg-indigo-50 text-indigo-700';
+
+                    return (
+                      <div
+                        key={`mob-${s.id}-${s.nisn}`}
+                        className={`p-3.5 flex items-center justify-between gap-3 ${
+                          hol.isHoliday ? 'bg-rose-50/30' : ''
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-semibold text-slate-400 tabular-nums shrink-0">
+                              {idx + 1}.
+                            </span>
+                            <p className="text-sm font-semibold text-slate-900 truncate">{s.nama}</p>
+                          </div>
+                          <p className="text-xs text-slate-500 font-mono-tabular truncate">
+                            {s.nisn} · Kelas {s.kelas}
+                          </p>
+                          <p className="text-[11px] text-slate-500 font-mono-tabular">
+                            Datang: <strong className="text-slate-700">{rec?.jam_datang || '--:--'}</strong> ·
+                            Pulang: <strong className="text-slate-700">{rec?.jam_pulang || '--:--'}</strong>
+                          </p>
+                        </div>
+
+                        <span className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${badgeCls}`}>
+                          {statusLabel}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table for Harian */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
@@ -428,7 +488,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                                           ? 'bg-amber-50 text-amber-800'
                                           : fut
                                             ? 'bg-slate-100 text-slate-400'
-                                            : 'bg-blue-50 text-blue-700'
+                                            : 'bg-indigo-50 text-indigo-700'
                                 }`}
                               >
                                 {statusLabel}
@@ -439,29 +499,35 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                       })}
                     </tbody>
                   </table>
-                </>
-              );
-            })()}
-          </div>
+                </div>
+              </>
+            );
+          })()
         ) : (
-          /* MINGGUAN & BULANAN MATRIX TABLE */
-          <div className="overflow-x-auto">
+          /* MINGGUAN & BULANAN MATRIX TABLE WITH STICKY LEFT COLUMNS */
+          <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 font-semibold">
-                  <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-200 w-10 text-center">
+                  <th
+                    rowSpan={2}
+                    className="sticky left-0 z-20 bg-slate-50 py-2.5 px-2 border-r border-slate-200 w-10 min-w-[40px] max-w-[40px] text-center"
+                  >
                     No
                   </th>
-                  <th rowSpan={2} className="py-2.5 px-3 border-r border-slate-200 min-w-[200px]">
+                  <th
+                    rowSpan={2}
+                    className="sticky left-[40px] z-20 bg-slate-50 py-2.5 px-3 border-r border-slate-200 min-w-[148px] sm:min-w-[200px] shadow-[2px_0_6px_-2px_rgba(15,23,42,0.08)]"
+                  >
                     Nama Siswa
                   </th>
                   <th
                     colSpan={activeDates.length}
-                    className="py-1.5 px-2 text-center border-b border-r border-slate-200 bg-sky-50 text-sky-900"
+                    className="py-1.5 px-2 text-center border-b border-r border-slate-200 bg-blue-50 text-blue-900"
                   >
                     Tanggal
                   </th>
-                  <th colSpan={3} className="py-1.5 px-2 text-center border-b border-slate-200 bg-orange-50 text-orange-900">
+                  <th colSpan={3} className="py-1.5 px-2 text-center border-b border-slate-200 bg-amber-50 text-amber-900">
                     Keterangan
                   </th>
                 </tr>
@@ -474,16 +540,16 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                         key={dIso}
                         title={hol.isHoliday ? `${dIso}: ${hol.reason}` : dIso}
                         className={`py-1.5 px-1.5 text-center border-r border-slate-200 min-w-[28px] font-mono-tabular ${
-                          hol.isHoliday ? 'bg-rose-100 text-rose-700' : 'bg-sky-50/70'
+                          hol.isHoliday ? 'bg-rose-100 text-rose-700' : 'bg-blue-50/60'
                         }`}
                       >
-                        {mode === 'mingguan' ? `${dayNum}` : dayNum}
+                        {dayNum}
                       </th>
                     );
                   })}
-                  <th className="py-1.5 px-2 text-center bg-orange-50/70 border-r border-slate-200 w-9">S</th>
-                  <th className="py-1.5 px-2 text-center bg-orange-50/70 border-r border-slate-200 w-9">I</th>
-                  <th className="py-1.5 px-2 text-center bg-orange-50/70 w-9">A</th>
+                  <th className="py-1.5 px-2 text-center bg-amber-50/70 border-r border-slate-200 w-9">S</th>
+                  <th className="py-1.5 px-2 text-center bg-amber-50/70 border-r border-slate-200 w-9">I</th>
+                  <th className="py-1.5 px-2 text-center bg-amber-50/70 w-9">A</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -493,11 +559,11 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                   let aTotal = 0;
 
                   return (
-                    <tr key={`${s.id}-${s.nisn}`} className="hover:bg-slate-50/80">
-                      <td className="py-2 px-3 text-center text-slate-500 border-r border-slate-100 tabular-nums">
+                    <tr key={`${s.id}-${s.nisn}`} className="group hover:bg-slate-50/80">
+                      <td className="sticky left-0 z-10 bg-white group-hover:bg-slate-50 py-2 px-2 text-center text-slate-500 border-r border-slate-100 w-10 min-w-[40px] max-w-[40px] tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="py-2 px-3 font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
+                      <td className="sticky left-[40px] z-10 bg-white group-hover:bg-slate-50 py-2 px-3 font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap max-w-[165px] sm:max-w-none truncate shadow-[2px_0_6px_-2px_rgba(15,23,42,0.08)]">
                         {s.nama}
                       </td>
                       {activeDates.map((dIso) => {
@@ -536,7 +602,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
                               ? 'bg-rose-100 text-rose-800 font-bold'
                               : code === 'I'
                                 ? 'bg-amber-100 text-amber-900 font-bold'
-                                : 'bg-blue-50 text-blue-700 font-bold';
+                                : 'bg-indigo-50 text-indigo-700 font-bold';
 
                         return (
                           <td
@@ -566,12 +632,12 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
       </div>
 
       {/* Legend Bar */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 px-1">
         <span>Keterangan Matriks:</span>
         <span><strong className="text-emerald-700">H</strong> = Hadir</span>
         <span><strong className="text-rose-700">S</strong> = Sakit</span>
         <span><strong className="text-amber-700">I</strong> = Izin</span>
-        <span><strong className="text-blue-700">A</strong> = Alpa / Belum Absen</span>
+        <span><strong className="text-indigo-700">A</strong> = Alpa / Belum Absen</span>
         <span><strong className="text-rose-600">L</strong> = Hari Libur</span>
       </div>
 

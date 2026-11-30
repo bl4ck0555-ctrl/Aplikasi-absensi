@@ -5,6 +5,8 @@ export interface ThemePalette {
   label: string;
   primary: string;
   primaryHover: string;
+  gradFrom: string;
+  gradTo: string;
   primarySoft: string;
   primaryBorder: string;
   primaryText: string;
@@ -14,11 +16,27 @@ export interface ThemePalette {
 }
 
 export const THEME_PALETTES: Record<ThemeKey, ThemePalette> = {
+  biru: {
+    key: 'biru',
+    label: 'Biru Modern',
+    primary: '#2563eb',
+    primaryHover: '#1d4ed8',
+    gradFrom: '#1d4ed8',
+    gradTo: '#2563eb',
+    primarySoft: '#eff6ff',
+    primaryBorder: '#bfdbfe',
+    primaryText: '#1e40af',
+    sidebarBg: '#172554',
+    sidebarActive: '#2563eb',
+    swatchClass: 'bg-blue-600',
+  },
   indigo: {
     key: 'indigo',
     label: 'Indigo',
     primary: '#4f46e5',
     primaryHover: '#4338ca',
+    gradFrom: '#4338ca',
+    gradTo: '#4f46e5',
     primarySoft: '#eef2ff',
     primaryBorder: '#c7d2fe',
     primaryText: '#3730a3',
@@ -31,6 +49,8 @@ export const THEME_PALETTES: Record<ThemeKey, ThemePalette> = {
     label: 'Emerald',
     primary: '#059669',
     primaryHover: '#047857',
+    gradFrom: '#047857',
+    gradTo: '#059669',
     primarySoft: '#ecfdf5',
     primaryBorder: '#a7f3d0',
     primaryText: '#065f46',
@@ -38,23 +58,13 @@ export const THEME_PALETTES: Record<ThemeKey, ThemePalette> = {
     sidebarActive: '#059669',
     swatchClass: 'bg-emerald-600',
   },
-  biru: {
-    key: 'biru',
-    label: 'Biru Sekolah',
-    primary: '#2563eb',
-    primaryHover: '#1d4ed8',
-    primarySoft: '#eff6ff',
-    primaryBorder: '#bfdbfe',
-    primaryText: '#1e40af',
-    sidebarBg: '#172554',
-    sidebarActive: '#2563eb',
-    swatchClass: 'bg-blue-600',
-  },
   ungu: {
     key: 'ungu',
     label: 'Ungu',
     primary: '#7c3aed',
     primaryHover: '#6d28d9',
+    gradFrom: '#6d28d9',
+    gradTo: '#7c3aed',
     primarySoft: '#f5f3ff',
     primaryBorder: '#ddd6fe',
     primaryText: '#5b21b6',
@@ -67,6 +77,8 @@ export const THEME_PALETTES: Record<ThemeKey, ThemePalette> = {
     label: 'Teal',
     primary: '#0d9488',
     primaryHover: '#0f766e',
+    gradFrom: '#0f766e',
+    gradTo: '#0d9488',
     primarySoft: '#f0fdfa',
     primaryBorder: '#99f6e4',
     primaryText: '#115e59',
@@ -79,17 +91,20 @@ export const THEME_PALETTES: Record<ThemeKey, ThemePalette> = {
 export function normalizeThemeKey(raw?: string): ThemeKey {
   const val = (raw || '').toLowerCase().trim();
   if (val === 'emerald' || val === 'hijau') return 'emerald';
-  if (val === 'biru' || val === 'biru sekolah' || val === 'blue') return 'biru';
+  if (val === 'indigo') return 'indigo';
   if (val === 'ungu' || val === 'purple' || val === 'violet') return 'ungu';
   if (val === 'teal') return 'teal';
-  return 'indigo';
+  if (val === 'biru' || val === 'biru sekolah' || val === 'biru modern' || val === 'blue') return 'biru';
+  return 'biru';
 }
 
 export function applyThemeToDocument(themeKey: ThemeKey): void {
-  const palette = THEME_PALETTES[themeKey] || THEME_PALETTES.indigo;
+  const palette = THEME_PALETTES[themeKey] || THEME_PALETTES.biru;
   const root = document.documentElement;
   root.style.setProperty('--theme-primary', palette.primary);
   root.style.setProperty('--theme-primary-hover', palette.primaryHover);
+  root.style.setProperty('--theme-grad-from', palette.gradFrom);
+  root.style.setProperty('--theme-grad-to', palette.gradTo);
   root.style.setProperty('--theme-primary-soft', palette.primarySoft);
   root.style.setProperty('--theme-primary-border', palette.primaryBorder);
   root.style.setProperty('--theme-primary-text', palette.primaryText);
@@ -104,7 +119,7 @@ export const DEFAULT_PENGATURAN: Pengaturan = {
   nama_kepsek: '',
   nip_kepsek: '',
   logo_url: '',
-  tema_warna: 'indigo',
+  tema_warna: 'biru',
   teks_sambutan: 'Selamat datang di Sistem Absensi Digital. Pantau kedisiplinan siswa secara cepat dan terpadu.',
   tampilkan_statistik: true,
   tampilkan_grafik: true,

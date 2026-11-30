@@ -169,28 +169,28 @@ export const ManajemenKelasPage: React.FC<ManajemenKelasPageProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5">
       {/* Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="relative flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama kelas atau wali kelas..."
-            className="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
           />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-3">
           <span className="text-xs text-slate-500 tabular-nums">
             Total <strong className="text-slate-900">{kelasList.length}</strong> kelas
           </span>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             Tambah Kelas
@@ -198,11 +198,11 @@ export const ManajemenKelasPage: React.FC<ManajemenKelasPageProps> = ({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      {/* Classes List (Mobile Cards + Desktop Table) */}
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         {filteredKelas.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
@@ -227,88 +227,157 @@ export const ManajemenKelasPage: React.FC<ManajemenKelasPageProps> = ({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4 w-12">No</th>
-                  <th className="py-3 px-4">Nama Kelas</th>
-                  <th className="py-3 px-4">Wali Kelas</th>
-                  <th className="py-3 px-4 text-right">Laki-laki</th>
-                  <th className="py-3 px-4 text-right">Perempuan</th>
-                  <th className="py-3 px-4 text-right">Total Siswa</th>
-                  <th className="py-3 px-4 text-right w-40">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredKelas.map((kls, idx) => {
-                  const stats = kelasStats.get(kls.nama_kelas.trim().toLowerCase()) || {
-                    total: 0,
-                    laki: 0,
-                    perempuan: 0,
-                  };
-                  const canDelete = stats.total === 0;
+          <>
+            {/* Mobile Vertical Class Cards */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredKelas.map((kls, idx) => {
+                const stats = kelasStats.get(kls.nama_kelas.trim().toLowerCase()) || {
+                  total: 0,
+                  laki: 0,
+                  perempuan: 0,
+                };
+                const canDelete = stats.total === 0;
 
-                  return (
-                    <tr key={kls.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-4 text-slate-500 tabular-nums">{idx + 1}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">{kls.nama_kelas}</td>
-                      <td className="py-3 px-4 text-slate-600">
-                        {kls.wali_kelas || <span className="text-slate-400">Belum ditentukan</span>}
-                      </td>
-                      <td className="py-3 px-4 text-right text-slate-700 tabular-nums">{stats.laki}</td>
-                      <td className="py-3 px-4 text-right text-slate-700 tabular-nums">{stats.perempuan}</td>
-                      <td className="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
-                          {stats.total}
+                return (
+                  <div key={`mob-${kls.id}`} className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
+                          {idx + 1}.
                         </span>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(kls)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!canDelete) {
-                                onNotify(
-                                  'info',
-                                  'Kelas tidak dapat dihapus',
-                                  `Masih terdapat ${stats.total} siswa di kelas ${kls.nama_kelas}. Pindahkan atau hapus siswa terlebih dahulu.`
-                                );
-                                return;
+                        <p className="text-sm font-bold text-slate-900 truncate">
+                          Kelas {kls.nama_kelas}
+                        </p>
+                      </div>
+                      <p className="text-xs text-slate-500 truncate">
+                        Wali: {kls.wali_kelas || 'Belum ditentukan'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 tabular-nums">
+                        <strong className="text-blue-700">{stats.total} siswa</strong> (L: {stats.laki} · P: {stats.perempuan})
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(kls)}
+                        title="Edit Kelas"
+                        className="w-9 h-9 inline-flex items-center justify-center text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!canDelete) {
+                            onNotify(
+                              'info',
+                              'Kelas tidak dapat dihapus',
+                              `Masih terdapat ${stats.total} siswa di kelas ${kls.nama_kelas}. Pindahkan atau hapus siswa terlebih dahulu.`
+                            );
+                            return;
+                          }
+                          setDeleteTarget(kls);
+                        }}
+                        title="Hapus Kelas"
+                        className={`w-9 h-9 inline-flex items-center justify-center rounded-xl transition-colors ${
+                          canDelete
+                            ? 'text-rose-600 bg-rose-50 hover:bg-rose-100'
+                            : 'text-slate-400 bg-slate-50'
+                        }`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4 w-12">No</th>
+                    <th className="py-3 px-4">Nama Kelas</th>
+                    <th className="py-3 px-4">Wali Kelas</th>
+                    <th className="py-3 px-4 text-right">Laki-laki</th>
+                    <th className="py-3 px-4 text-right">Perempuan</th>
+                    <th className="py-3 px-4 text-right">Total Siswa</th>
+                    <th className="py-3 px-4 text-right w-40">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {filteredKelas.map((kls, idx) => {
+                    const stats = kelasStats.get(kls.nama_kelas.trim().toLowerCase()) || {
+                      total: 0,
+                      laki: 0,
+                      perempuan: 0,
+                    };
+                    const canDelete = stats.total === 0;
+
+                    return (
+                      <tr key={kls.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3 px-4 text-slate-500 tabular-nums">{idx + 1}</td>
+                        <td className="py-3 px-4 font-semibold text-slate-900">{kls.nama_kelas}</td>
+                        <td className="py-3 px-4 text-slate-600">
+                          {kls.wali_kelas || <span className="text-slate-400">Belum ditentukan</span>}
+                        </td>
+                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">{stats.laki}</td>
+                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">{stats.perempuan}</td>
+                        <td className="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                            {stats.total}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(kls)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!canDelete) {
+                                  onNotify(
+                                    'info',
+                                    'Kelas tidak dapat dihapus',
+                                    `Masih terdapat ${stats.total} siswa di kelas ${kls.nama_kelas}. Pindahkan atau hapus siswa terlebih dahulu.`
+                                  );
+                                  return;
+                                }
+                                setDeleteTarget(kls);
+                              }}
+                              title={
+                                canDelete
+                                  ? 'Hapus kelas kosong'
+                                  : 'Hanya kelas kosong (0 siswa) yang dapat dihapus'
                               }
-                              setDeleteTarget(kls);
-                            }}
-                            title={
-                              canDelete
-                                ? 'Hapus kelas kosong'
-                                : 'Hanya kelas kosong (0 siswa) yang dapat dihapus'
-                            }
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                              canDelete
-                                ? 'text-red-600 hover:bg-red-50'
-                                : 'text-slate-400 cursor-not-allowed bg-slate-50'
-                            }`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                                canDelete
+                                  ? 'text-red-600 hover:bg-red-50'
+                                  : 'text-slate-400 cursor-not-allowed bg-slate-50'
+                              }`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

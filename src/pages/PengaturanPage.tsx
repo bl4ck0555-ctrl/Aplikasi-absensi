@@ -23,7 +23,7 @@ interface PengaturanPageProps {
   onNotify: (type: 'success' | 'error' | 'info', title: string, description?: string) => void;
 }
 
-const THEME_KEYS: ThemeKey[] = ['indigo', 'emerald', 'biru', 'ungu', 'teal'];
+const THEME_KEYS: ThemeKey[] = ['biru', 'indigo', 'emerald', 'teal', 'ungu'];
 
 export const PengaturanPage: React.FC<PengaturanPageProps> = ({
   apiUrl,
@@ -116,7 +116,7 @@ export const PengaturanPage: React.FC<PengaturanPageProps> = ({
   return (
     <form onSubmit={handleSubmit} className="max-w-5xl mx-auto space-y-6">
       {/* Identitas Sekolah */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <section className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
             <School className="w-4 h-4" />
@@ -204,7 +204,7 @@ export const PengaturanPage: React.FC<PengaturanPageProps> = ({
       </section>
 
       {/* Logo Sekolah */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <section className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
             <ImageIcon className="w-4 h-4" />
@@ -280,7 +280,7 @@ export const PengaturanPage: React.FC<PengaturanPageProps> = ({
       </section>
 
       {/* Pengaturan Tampilan Dashboard */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <section className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
             <Palette className="w-4 h-4" />

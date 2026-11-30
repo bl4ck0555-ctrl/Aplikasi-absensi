@@ -250,7 +250,7 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
       onNotify(
         'success',
         'Absensi berhasil dikirim',
-        `${records.length} data absensi (${mode}) tersimpan ke Google Sheets.`
+        `${records.length} data absensi (${apiMode}) tersimpan ke Google Sheets.`
       );
       await loadAbsensi();
     } catch (err) {
@@ -272,7 +272,6 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
 
       processingScanRef.current = true;
       const effectiveFilterKelas = lockedTeacherClass || selectedKelas;
-
       const apiMode = mode === 'PULANG' ? 'pulang' : 'masuk';
 
       try {
@@ -490,64 +489,62 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
     };
   }, [cameraOpen, facingMode, processScanCode, stopCameraStream]);
 
-  // Listen for ESC exiting browser fullscreen -> keep CSS overlay clean or close gracefully
   useEffect(() => {
     return () => {
       stopCameraStream();
     };
   }, [stopCameraStream]);
 
-  const effectiveKelasDisplay = lockedTeacherClass || (selectedKelas === 'ALL' ? 'Semua Kelas' : selectedKelas);
+  const effectiveKelasDisplay =
+    lockedTeacherClass || (selectedKelas === 'ALL' ? 'Semua Kelas' : selectedKelas);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      {/* Top Controls: Mode Switch + Class Filter + Date */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5 w-full">
+      {/* Top Controls: Mode Switch + Class & Date Grid */}
+      <div className="bg-white rounded-2xl shadow-sm border border-blue-100/80 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         {/* Toggle Switch Mode: DATANG vs PULANG */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setMode('DATANG')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
               mode === 'DATANG'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <LogIn className="w-4 h-4" />
-            Absen Masuk (DATANG)
+            <LogIn className="w-4 h-4 shrink-0" />
+            <span>Absen Masuk</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('PULANG')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
               mode === 'PULANG'
                 ? 'bg-amber-600 text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <LogOut className="w-4 h-4" />
-            Absen Pulang (PULANG)
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Absen Pulang</span>
           </button>
         </div>
 
-        {/* Class Filter & Date */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2">
-            <label htmlFor="dh-kelas" className="text-xs font-medium text-slate-600">
-              Kelas:
-            </label>
+        {/* Class Filter & Date (2-column grid on mobile) */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <div className="min-w-0">
             {lockedTeacherClass ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl text-slate-800">
-                <Lock className="w-3.5 h-3.5 text-slate-500" />
-                {lockedTeacherClass}
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl text-slate-800 w-full justify-center">
+                <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span className="truncate">{lockedTeacherClass}</span>
               </div>
             ) : (
               <select
                 id="dh-kelas"
+                aria-label="Pilih Kelas"
                 value={selectedKelas}
                 onChange={(e) => setSelectedKelas(e.target.value)}
-                className="px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-slate-900"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
               >
                 <option value="ALL">Semua Kelas</option>
                 {availableClasses.map((cls) => (
@@ -559,38 +556,36 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <label htmlFor="dh-tanggal" className="text-xs font-medium text-slate-600">
-              Tanggal:
-            </label>
+          <div className="flex items-center gap-1.5 min-w-0">
             <input
               id="dh-tanggal"
               type="date"
+              aria-label="Tanggal Absensi"
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
-              className="px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular bg-white focus:outline-none focus:border-slate-900"
+              className="flex-1 min-w-0 px-2.5 sm:px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl font-mono-tabular bg-white focus:outline-none focus:border-blue-600"
             />
+            <button
+              type="button"
+              onClick={() => void loadAbsensi()}
+              disabled={loadingAbsensi}
+              className="p-2 text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-xl transition-colors shrink-0"
+              title="Muat ulang daftar hadir"
+              aria-label="Muat ulang daftar hadir"
+            >
+              <RefreshCw className={`w-4 h-4 ${loadingAbsensi ? 'animate-spin' : ''}`} />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => void loadAbsensi()}
-            disabled={loadingAbsensi}
-            className="p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-            title="Muat ulang daftar hadir"
-          >
-            <RefreshCw className={`w-4 h-4 ${loadingAbsensi ? 'animate-spin' : ''}`} />
-          </button>
         </div>
       </div>
 
-      {/* Main Split Grid: Left Student Table (7 cols) + Right QR Scanner Panel (5 cols) */}
+      {/* Main Layout: Mobile places Scanner QR at TOP (order-first), Student List below (order-last); Desktop 8/4 split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT: Tabel Daftar Siswa */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        {/* LEFT on Desktop (order-last on mobile): Tabel Daftar Siswa */}
+        <div className="order-last lg:order-first lg:col-span-8 bg-white rounded-2xl shadow-sm border border-blue-100/80 overflow-hidden">
+          <div className="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
                 Daftar Siswa · {effectiveKelasDisplay}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -601,12 +596,12 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
               <button
                 type="button"
                 onClick={handleMarkAll}
                 disabled={filteredSiswa.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap disabled:opacity-50"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap disabled:opacity-50"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 Tandai Semua
@@ -616,14 +611,14 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                 type="button"
                 onClick={handleSubmitManual}
                 disabled={submittingManual || pendingManualCount === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors whitespace-nowrap disabled:opacity-50"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all whitespace-nowrap disabled:opacity-50"
               >
                 {submittingManual ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <Send className="w-4 h-4" />
                 )}
-                Kirim Absensi {pendingManualCount > 0 ? `(${pendingManualCount})` : ''}
+                Kirim {pendingManualCount > 0 ? `(${pendingManualCount})` : 'Absensi'}
               </button>
             </div>
           </div>
@@ -638,126 +633,226 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
               Tidak ada siswa ditemukan pada kelas terpilih.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                    <th className="py-2.5 px-4 w-10">No</th>
-                    <th className="py-2.5 px-3">Siswa</th>
-                    <th className="py-2.5 px-3">Waktu</th>
-                    <th className="py-2.5 px-4 text-right">
-                      {mode === 'DATANG' ? 'Status Kehadiran' : 'Absen Pulang'}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredSiswa.map((s, idx) => {
-                    const rec = absensiByNisn.get(s.nisn.trim());
-                    const locked =
-                      mode === 'DATANG'
-                        ? isRowLockedDatang(s.nisn)
-                        : isRowLockedPulang(s.nisn);
+            <>
+              {/* Mobile Student Cards (< md) */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {filteredSiswa.map((s) => {
+                  const rec = absensiByNisn.get(s.nisn.trim());
+                  const locked =
+                    mode === 'DATANG'
+                      ? isRowLockedDatang(s.nisn)
+                      : isRowLockedPulang(s.nisn);
+                  const currentRecordedStatus = rec
+                    ? normalizeAttendanceStatus(rec.status)
+                    : 'Belum Absen';
+                  const draftChoice = draftStatus[s.nisn];
 
-                    const currentRecordedStatus = rec
-                      ? normalizeAttendanceStatus(rec.status)
-                      : 'Belum Absen';
-                    const draftChoice = draftStatus[s.nisn];
-
-                    return (
-                      <tr
-                        key={`${s.id}-${s.nisn}`}
-                        className={locked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}
-                      >
-                        <td className="py-3 px-4 text-xs text-slate-500 tabular-nums">{idx + 1}</td>
-                        <td className="py-3 px-3">
-                          <p className="font-semibold text-slate-900 leading-snug">{s.nama}</p>
-                          <p className="text-[11px] font-mono-tabular text-slate-500">
-                            {s.nisn} · {s.kelas}
-                          </p>
-                        </td>
-                        <td className="py-3 px-3 font-mono-tabular text-xs text-slate-600">
+                  return (
+                    <div
+                      key={`${s.id}-${s.nisn}-mob`}
+                      className={`p-3.5 flex items-center justify-between gap-3 ${
+                        locked ? 'bg-slate-50/70' : ''
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{s.nama}</p>
+                        <p className="text-[11px] font-mono-tabular text-slate-500 mt-0.5 truncate">
+                          {s.nisn} · {s.kelas} ·{' '}
                           {mode === 'DATANG'
                             ? rec?.jam_datang || '--:--'
                             : rec?.jam_pulang || '--:--'}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          {mode === 'DATANG' ? (
-                            locked ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                                <Lock className="w-3 h-3 text-slate-500" />
-                                {currentRecordedStatus}
-                              </span>
-                            ) : (
-                              <div className="inline-flex items-center gap-1">
-                                {(
-                                  [
-                                    { key: 'Hadir', short: 'H', active: 'bg-emerald-600 text-white border-emerald-600' },
-                                    { key: 'Sakit', short: 'S', active: 'bg-rose-600 text-white border-rose-600' },
-                                    { key: 'Izin', short: 'I', active: 'bg-amber-500 text-white border-amber-500' },
-                                    { key: 'Alpa', short: 'A', active: 'bg-blue-600 text-white border-blue-600' },
-                                  ] as const
-                                ).map((btn) => {
-                                  const isSelected = draftChoice === btn.key;
-                                  return (
-                                    <button
-                                      key={btn.key}
-                                      type="button"
-                                      title={btn.key}
-                                      onClick={() =>
-                                        setDraftStatus((prev) => ({
-                                          ...prev,
-                                          [s.nisn]: btn.key,
-                                        }))
-                                      }
-                                      className={`w-8 h-8 rounded-lg text-xs font-bold border transition-colors ${
-                                        isSelected
-                                          ? btn.active
-                                          : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
-                                      }`}
-                                    >
-                                      {btn.short}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )
-                          ) : locked ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <Check className="w-3.5 h-3.5" />
-                              Pulang ({rec?.jam_pulang})
+                        </p>
+                      </div>
+
+                      <div className="shrink-0">
+                        {mode === 'DATANG' ? (
+                          locked ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                              <Lock className="w-3 h-3 text-slate-500" />
+                              {currentRecordedStatus}
                             </span>
                           ) : (
-                            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={Boolean(draftPulang[s.nisn])}
-                                onChange={(e) =>
-                                  setDraftPulang((prev) => ({
-                                    ...prev,
-                                    [s.nisn]: e.target.checked,
-                                  }))
-                                }
-                                className="w-4 h-4 rounded border-slate-300"
-                              />
-                              Catat Pulang
-                            </label>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            <div className="inline-flex items-center gap-1">
+                              {(
+                                [
+                                  { key: 'Hadir', short: 'H', active: 'bg-emerald-600 text-white border-emerald-600' },
+                                  { key: 'Sakit', short: 'S', active: 'bg-rose-600 text-white border-rose-600' },
+                                  { key: 'Izin', short: 'I', active: 'bg-amber-500 text-white border-amber-500' },
+                                  { key: 'Alpa', short: 'A', active: 'bg-indigo-600 text-white border-indigo-600' },
+                                ] as const
+                              ).map((btn) => {
+                                const isSelected = draftChoice === btn.key;
+                                return (
+                                  <button
+                                    key={btn.key}
+                                    type="button"
+                                    title={btn.key}
+                                    onClick={() =>
+                                      setDraftStatus((prev) => ({
+                                        ...prev,
+                                        [s.nisn]: btn.key,
+                                      }))
+                                    }
+                                    className={`w-9 h-9 rounded-xl text-xs font-bold border transition-colors ${
+                                      isSelected
+                                        ? btn.active
+                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    {btn.short}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )
+                        ) : locked ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <Check className="w-3.5 h-3.5" />
+                            Pulang
+                          </span>
+                        ) : (
+                          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(draftPulang[s.nisn])}
+                              onChange={(e) =>
+                                setDraftPulang((prev) => ({
+                                  ...prev,
+                                  [s.nisn]: e.target.checked,
+                                }))
+                              }
+                              className="w-4 h-4 rounded border-slate-300"
+                            />
+                            Pulang
+                          </label>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                      <th className="py-2.5 px-4 w-10">No</th>
+                      <th className="py-2.5 px-3">Siswa</th>
+                      <th className="py-2.5 px-3">Waktu</th>
+                      <th className="py-2.5 px-4 text-right">
+                        {mode === 'DATANG' ? 'Status Kehadiran' : 'Absen Pulang'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredSiswa.map((s, idx) => {
+                      const rec = absensiByNisn.get(s.nisn.trim());
+                      const locked =
+                        mode === 'DATANG'
+                          ? isRowLockedDatang(s.nisn)
+                          : isRowLockedPulang(s.nisn);
+
+                      const currentRecordedStatus = rec
+                        ? normalizeAttendanceStatus(rec.status)
+                        : 'Belum Absen';
+                      const draftChoice = draftStatus[s.nisn];
+
+                      return (
+                        <tr
+                          key={`${s.id}-${s.nisn}`}
+                          className={locked ? 'bg-slate-50/70' : 'hover:bg-slate-50/50'}
+                        >
+                          <td className="py-3 px-4 text-xs text-slate-500 tabular-nums">{idx + 1}</td>
+                          <td className="py-3 px-3">
+                            <p className="font-semibold text-slate-900 leading-snug">{s.nama}</p>
+                            <p className="text-[11px] font-mono-tabular text-slate-500">
+                              {s.nisn} · {s.kelas}
+                            </p>
+                          </td>
+                          <td className="py-3 px-3 font-mono-tabular text-xs text-slate-600">
+                            {mode === 'DATANG'
+                              ? rec?.jam_datang || '--:--'
+                              : rec?.jam_pulang || '--:--'}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            {mode === 'DATANG' ? (
+                              locked ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                  <Lock className="w-3 h-3 text-slate-500" />
+                                  {currentRecordedStatus}
+                                </span>
+                              ) : (
+                                <div className="inline-flex items-center gap-1">
+                                  {(
+                                    [
+                                      { key: 'Hadir', short: 'H', active: 'bg-emerald-600 text-white border-emerald-600' },
+                                      { key: 'Sakit', short: 'S', active: 'bg-rose-600 text-white border-rose-600' },
+                                      { key: 'Izin', short: 'I', active: 'bg-amber-500 text-white border-amber-500' },
+                                      { key: 'Alpa', short: 'A', active: 'bg-indigo-600 text-white border-indigo-600' },
+                                    ] as const
+                                  ).map((btn) => {
+                                    const isSelected = draftChoice === btn.key;
+                                    return (
+                                      <button
+                                        key={btn.key}
+                                        type="button"
+                                        title={btn.key}
+                                        onClick={() =>
+                                          setDraftStatus((prev) => ({
+                                            ...prev,
+                                            [s.nisn]: btn.key,
+                                          }))
+                                        }
+                                        className={`w-8 h-8 rounded-lg text-xs font-bold border transition-colors ${
+                                          isSelected
+                                            ? btn.active
+                                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
+                                        }`}
+                                      >
+                                        {btn.short}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )
+                            ) : locked ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <Check className="w-3.5 h-3.5" />
+                                Pulang ({rec?.jam_pulang})
+                              </span>
+                            ) : (
+                              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(draftPulang[s.nisn])}
+                                  onChange={(e) =>
+                                    setDraftPulang((prev) => ({
+                                      ...prev,
+                                      [s.nisn]: e.target.checked,
+                                    }))
+                                  }
+                                  className="w-4 h-4 rounded border-slate-300"
+                                />
+                                Catat Pulang
+                              </label>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
-        {/* RIGHT: Scanner QR Live & Input Manual */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Launch Fullscreen QR Camera Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        {/* RIGHT on Desktop (order-first on mobile TOP): Scanner QR Live & Input Manual */}
+        <div className="order-first lg:order-last lg:col-span-4 space-y-4">
+          <div className="bg-white rounded-2xl shadow-sm border border-blue-100/80 p-5 sm:p-6 space-y-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-sky-500 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <QrCode className="w-5 h-5" />
               </div>
               <div>
@@ -771,13 +866,12 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
             <button
               type="button"
               onClick={() => void openFullscreenScanner()}
-              className="w-full py-3.5 px-5 text-sm font-bold text-white bg-theme-primary rounded-xl shadow-xs inline-flex items-center justify-center gap-2.5 transition-transform active:scale-[0.99]"
+              className="w-full py-3.5 px-5 text-sm font-bold text-white bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600 hover:brightness-95 rounded-xl shadow-sm inline-flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
             >
               <Camera className="w-5 h-5" />
               Mulai Scan QR (Layar Penuh)
             </button>
 
-            {/* Manual NISN Scan Form */}
             <form onSubmit={handleManualScanSubmit} className="pt-3 border-t border-slate-100 space-y-2">
               <label htmlFor="manual-nisn" className="block text-xs font-semibold text-slate-700">
                 Atau Input NISN Manual / Scanner Barcode USB
@@ -790,12 +884,12 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                   onChange={(e) => setManualNisn(e.target.value)}
                   placeholder="Ketik atau scan NISN..."
                   disabled={scanningManual}
-                  className="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular focus:outline-none focus:border-slate-900"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-mono-tabular focus:outline-none focus:border-blue-600"
                 />
                 <button
                   type="submit"
                   disabled={scanningManual || !manualNisn.trim()}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl disabled:opacity-50 whitespace-nowrap"
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {scanningManual ? 'Proses...' : 'Catat'}
                 </button>
@@ -803,14 +897,9 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
             </form>
           </div>
 
-          {/* Recent Scan Feed */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">Riwayat Scan Sesi Ini</h3>
-            {recentScans.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4 text-center">
-                Belum ada kartu yang dipindai pada sesi ini.
-              </p>
-            ) : (
+          {recentScans.length > 0 && (
+            <div className="bg-white rounded-2xl shadow-sm border border-blue-100/80 p-4 sm:p-5 space-y-3">
+              <h3 className="text-sm font-bold text-slate-900">Riwayat Scan Sesi Ini</h3>
               <div className="space-y-2">
                 {recentScans.map((item) => (
                   <div
@@ -818,12 +907,12 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                     className={`p-3 rounded-xl border text-xs flex items-start justify-between gap-3 ${
                       item.success
                         ? 'bg-emerald-50/70 border-emerald-200'
-                        : 'bg-red-50/70 border-red-200'
+                        : 'bg-rose-50/70 border-rose-200'
                     }`}
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 truncate">{item.nama}</p>
-                      <p className="text-slate-600 mt-0.5">
+                      <p className="text-slate-600 mt-0.5 truncate">
                         {item.kelas} · {item.message}
                       </p>
                     </div>
@@ -831,8 +920,8 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -874,7 +963,7 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
               <button
                 type="button"
                 onClick={closeFullscreenScanner}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition-colors"
               >
                 <Minimize2 className="w-4 h-4" />
                 Keluar Layar Penuh
@@ -893,7 +982,6 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
               />
               <canvas ref={canvasRef} className="hidden" />
 
-              {/* Targeting Frame */}
               {cameraReady && !cameraError && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div className="w-56 h-56 sm:w-64 sm:h-64 border-2 border-white/80 rounded-3xl shadow-[0_0_0_9999px_rgba(2,6,23,0.45)] flex items-end justify-center pb-3">
@@ -913,28 +1001,27 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
 
               {cameraError && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-900">
-                  <AlertCircle className="w-10 h-10 text-red-400" />
+                  <AlertCircle className="w-10 h-10 text-rose-400" />
                   <p className="text-sm font-semibold text-white">Kamera Tidak Dapat Diakses</p>
                   <p className="text-xs text-slate-300 max-w-sm">{cameraError}</p>
                 </div>
               )}
             </div>
 
-            {/* Large Student Result Display Card for Kids Queuing */}
             <div className="w-full max-w-md">
               {lastScanResult ? (
                 <div
                   className={`rounded-3xl p-7 border-2 shadow-2xl space-y-4 ${
                     lastScanResult.success
                       ? 'bg-emerald-950/90 border-emerald-400 text-white'
-                      : 'bg-red-950/90 border-red-400 text-white'
+                      : 'bg-rose-950/90 border-rose-400 text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     {lastScanResult.success ? (
                       <CheckCircle2 className="w-9 h-9 text-emerald-400 shrink-0" />
                     ) : (
-                      <AlertCircle className="w-9 h-9 text-red-400 shrink-0" />
+                      <AlertCircle className="w-9 h-9 text-rose-400 shrink-0" />
                     )}
                     <span className="text-sm font-bold tracking-wide uppercase">
                       {lastScanResult.success
@@ -958,7 +1045,7 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                   </div>
 
                   {!lastScanResult.success && (
-                    <p className="text-sm text-red-200">{lastScanResult.message}</p>
+                    <p className="text-sm text-rose-200">{lastScanResult.message}</p>
                   )}
                 </div>
               ) : (

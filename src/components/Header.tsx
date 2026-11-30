@@ -1,6 +1,7 @@
 import React from 'react';
-import { Database, Menu, RefreshCw } from 'lucide-react';
+import { Database, RefreshCw } from 'lucide-react';
 import { NavPage, Pengaturan, UserRole, UserSession } from '../types';
+import { SchoolLogo } from './SchoolLogo';
 
 const PAGE_TITLES: Record<NavPage, string> = {
   dashboard: 'Dashboard',
@@ -26,7 +27,6 @@ interface HeaderProps {
   pengaturan: Pengaturan;
   session: UserSession;
   syncing: boolean;
-  onOpenMobileMenu: () => void;
   onSyncData: () => void;
   onOpenConnectionModal: () => void;
 }
@@ -36,47 +36,65 @@ export const Header: React.FC<HeaderProps> = ({
   pengaturan,
   session,
   syncing,
-  onOpenMobileMenu,
   onSyncData,
   onOpenConnectionModal,
 }) => {
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 no-print">
-      <div className="flex items-center justify-between gap-4">
-        {/* Left: Mobile Trigger + Title & Clean Breadcrumb */}
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            className="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-            aria-label="Buka menu navigasi"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">
+    <header className="sticky top-0 z-30 no-print w-full">
+      {/* Mobile Compact Curved Blue Header (< md) */}
+      <div className="md:hidden bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600 text-white px-4 py-3 rounded-b-2xl shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <SchoolLogo
+            logoUrl={pengaturan.logo_url}
+            schoolName={pengaturan.nama_lembaga}
+            size="sm"
+            className="border-white/25 bg-white shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-white truncate leading-tight">
+              {pengaturan.nama_lembaga}
+            </p>
+            <p className="text-[11px] text-blue-100 truncate mt-0.5">
               {PAGE_TITLES[activePage]}
-            </h1>
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 truncate">
-              <span className="truncate">{pengaturan.nama_lembaga}</span>
-              <span aria-hidden="true">/</span>
-              <span className="font-mono-tabular shrink-0">{pengaturan.tahun_ajaran}</span>
-            </div>
+            </p>
           </div>
         </div>
 
-        {/* Right: Sync Button, Connection Modal Trigger, User Info */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          onClick={onSyncData}
+          disabled={syncing}
+          aria-label="Sinkronkan Data"
+          title="Sinkronkan Data dari Google Sheets"
+          className="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 transition-all disabled:opacity-60"
+        >
+          <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
+
+      {/* Desktop / Tablet Top Header (>= md) */}
+      <div className="hidden md:flex bg-white/95 backdrop-blur-sm border-b border-blue-100/80 shadow-xs px-6 py-3.5 items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold text-slate-900 truncate leading-tight">
+            {PAGE_TITLES[activePage]}
+          </h1>
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5 truncate">
+            <span className="truncate">{pengaturan.nama_lembaga}</span>
+            <span aria-hidden="true">/</span>
+            <span className="font-mono-tabular shrink-0">{pengaturan.tahun_ajaran}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={onSyncData}
             disabled={syncing}
             title="Muat ulang data terbaru dari Google Sheets"
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium text-white bg-theme-primary rounded-xl transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-800 to-sky-600 hover:brightness-95 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">{syncing ? 'Menyinkronkan...' : 'Sinkronkan Data'}</span>
+            <span>{syncing ? 'Menyinkronkan...' : 'Sinkronkan Data'}</span>
           </button>
 
           {session.role === 'admin' && (
@@ -84,16 +102,16 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenConnectionModal}
               title="Konfigurasi URL Database Google Sheets"
-              className="p-2 sm:px-3 sm:py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-xs font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <Database className="w-4 h-4 text-theme-primary" />
-              <span className="hidden md:inline">Database</span>
+              <Database className="w-4 h-4 text-blue-600" />
+              <span>Database</span>
             </button>
           )}
 
-          <div className="hidden md:block h-6 w-px bg-slate-200" aria-hidden="true" />
+          <div className="h-6 w-px bg-blue-100" aria-hidden="true" />
 
-          <div className="hidden md:flex flex-col items-end min-w-0 max-w-[180px]">
+          <div className="flex flex-col items-end min-w-0 max-w-[180px]">
             <span className="text-xs font-semibold text-slate-900 truncate w-full text-right">
               {session.nama}
             </span>

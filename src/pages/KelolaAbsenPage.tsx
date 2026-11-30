@@ -179,18 +179,18 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
       {/* 1. Jadwal Masuk / Pulang Senin-Minggu */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+      <section className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900">Jadwal Masuk &amp; Pulang Harian</h2>
               <p className="text-xs text-slate-500">
-                Atur hari aktif sekolah dan batas jam masuk/pulang untuk Senin hingga Minggu
+                Atur hari aktif sekolah dan batas jam masuk/pulang Senin–Minggu
               </p>
             </div>
           </div>
@@ -199,14 +199,69 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
             type="button"
             onClick={handleSaveJadwal}
             disabled={savingJadwal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             {savingJadwal ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Simpan Jadwal
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards for Jadwal */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {jadwal.map((row, idx) => (
+            <div key={`mob-${row.hari}`} className={`p-4 space-y-3 ${row.aktif ? '' : 'bg-slate-50/70'}`}>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-bold text-slate-900">{row.hari}</span>
+                <button
+                  type="button"
+                  onClick={() => updateDayField(idx, 'aktif', !row.aktif)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors ${
+                    row.aktif
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-100 text-slate-600 border-slate-200'
+                  }`}
+                >
+                  {row.aktif ? 'Hari Aktif' : 'Libur Rutin'}
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-1">
+                  <span className="block text-[11px] text-slate-500">Masuk</span>
+                  <input
+                    type="time"
+                    value={row.jam_masuk}
+                    disabled={!row.aktif}
+                    onChange={(e) => updateDayField(idx, 'jam_masuk', e.target.value)}
+                    className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg bg-white font-mono-tabular disabled:bg-slate-100 disabled:text-slate-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="block text-[11px] text-slate-500">Telat</span>
+                  <input
+                    type="time"
+                    value={row.batas_terlambat}
+                    disabled={!row.aktif}
+                    onChange={(e) => updateDayField(idx, 'batas_terlambat', e.target.value)}
+                    className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg bg-white font-mono-tabular disabled:bg-slate-100 disabled:text-slate-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="block text-[11px] text-slate-500">Pulang</span>
+                  <input
+                    type="time"
+                    value={row.jam_pulang}
+                    disabled={!row.aktif}
+                    onChange={(e) => updateDayField(idx, 'jam_pulang', e.target.value)}
+                    className="w-full px-2 py-1.5 text-xs border border-slate-200 rounded-lg bg-white font-mono-tabular disabled:bg-slate-100 disabled:text-slate-400"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table for Jadwal */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
@@ -269,9 +324,9 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
       </section>
 
       {/* 2. Kelola Tanggal Merah / Hari Libur */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-theme-soft text-theme-primary flex items-center justify-center shrink-0">
+      <section className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div>
@@ -282,9 +337,9 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
-          <form onSubmit={handleAddHariLibur} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-3 space-y-1.5">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+          <form onSubmit={handleAddHariLibur} className="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end">
+            <div className="col-span-1 sm:col-span-3 space-y-1.5">
               <label htmlFor="libur-mulai" className="block text-xs font-medium text-slate-700">
                 Tanggal Mulai <span className="text-red-500">*</span>
               </label>
@@ -299,11 +354,11 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
                     setTglSelesai(e.target.value);
                   }
                 }}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular focus:outline-none focus:border-slate-900"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl font-mono-tabular focus:outline-none focus:border-blue-600"
               />
             </div>
 
-            <div className="sm:col-span-3 space-y-1.5">
+            <div className="col-span-1 sm:col-span-3 space-y-1.5">
               <label htmlFor="libur-selesai" className="block text-xs font-medium text-slate-700">
                 Tanggal Selesai
               </label>
@@ -313,11 +368,11 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
                 value={tglSelesai}
                 min={tglMulai}
                 onChange={(e) => setTglSelesai(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl font-mono-tabular focus:outline-none focus:border-slate-900"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl font-mono-tabular focus:outline-none focus:border-blue-600"
               />
             </div>
 
-            <div className="sm:col-span-4 space-y-1.5">
+            <div className="col-span-2 sm:col-span-4 space-y-1.5">
               <label htmlFor="libur-ket" className="block text-xs font-medium text-slate-700">
                 Keterangan Hari Libur <span className="text-red-500">*</span>
               </label>
@@ -328,15 +383,15 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
                 value={keterangan}
                 onChange={(e) => setKeterangan(e.target.value)}
                 placeholder="Contoh: Libur Hari Raya / Cuti Bersama"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="col-span-2 sm:col-span-2">
               <button
                 type="submit"
                 disabled={addingLibur}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all disabled:opacity-60 whitespace-nowrap"
               >
                 {addingLibur ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 Tambah
@@ -350,7 +405,37 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
             </div>
           ) : (
             <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <table className="w-full text-left border-collapse text-sm">
+              {/* Mobile Cards for Hari Libur */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {hariLiburList.map((libur) => {
+                  const days = getDurationDays(libur.tanggal_mulai, libur.tanggal_selesai);
+                  const sameDay = libur.tanggal_mulai === libur.tanggal_selesai || !libur.tanggal_selesai;
+                  return (
+                    <div key={`mob-${libur.id}`} className="p-3.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{libur.keterangan}</p>
+                        <p className="text-xs font-mono-tabular text-slate-500">
+                          {sameDay
+                            ? formatDateId(libur.tanggal_mulai)
+                            : `${formatDateId(libur.tanggal_mulai)} – ${formatDateId(libur.tanggal_selesai)}`}{' '}
+                          ({days} hari)
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteLiburTarget(libur)}
+                        className="w-9 h-9 inline-flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl shrink-0"
+                        title="Hapus Hari Libur"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <table className="hidden md:table w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
                     <th className="py-2.5 px-4">Rentang Tanggal</th>
@@ -393,9 +478,9 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
       </section>
 
       {/* 3. Tutup Tahun (Arsip) */}
-      <section className="bg-white border border-red-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <section className="bg-white border border-rose-200 rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
             <Archive className="w-5 h-5" />
           </div>
           <div>
@@ -411,7 +496,7 @@ export const KelolaAbsenPage: React.FC<KelolaAbsenPageProps> = ({
         <button
           type="button"
           onClick={() => setArchiveOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors whitespace-nowrap shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors whitespace-nowrap shrink-0"
         >
           <Archive className="w-4 h-4" />
           Tutup Tahun (Arsip)

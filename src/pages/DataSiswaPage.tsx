@@ -338,19 +338,19 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
   );
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5">
       {/* Action & Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 flex-1">
+            <div className="relative flex-1 sm:min-w-[220px] sm:max-w-sm">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama atau NISN..."
-                className="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-slate-900"
+                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600"
               />
             </div>
 
@@ -358,7 +358,7 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
               value={kelasFilter}
               onChange={(e) => setKelasFilter(e.target.value)}
               aria-label="Filter kelas"
-              className="px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-slate-900"
+              className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
             >
               <option value="ALL">Semua Kelas ({siswaList.length})</option>
               {availableClasses.map((cls) => (
@@ -369,11 +369,11 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => downloadTemplateSiswaXlsx(availableClasses[0] || '1A')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               Template Excel
@@ -389,7 +389,7 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               Import Excel
@@ -399,18 +399,18 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
               type="button"
               onClick={handlePrintSelectedOrFiltered}
               disabled={filteredSiswa.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
             >
-              <QrCode className="w-3.5 h-3.5 text-theme-primary" />
+              <QrCode className="w-3.5 h-3.5" />
               {selectedCountInFilter > 0
-                ? `Cetak Kartu QR (${selectedCountInFilter})`
-                : `Cetak Kartu QR (${filteredSiswa.length})`}
+                ? `Cetak QR (${selectedCountInFilter})`
+                : `Cetak QR (${filteredSiswa.length})`}
             </button>
 
             <button
               type="button"
               onClick={openAddSiswa}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0"
             >
               <UserPlus className="w-4 h-4" />
               Tambah Siswa
@@ -420,7 +420,7 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
 
         {/* Quiet Metadata Summary */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span>
               Menampilkan <strong className="text-slate-800 tabular-nums">{filteredSiswa.length}</strong> siswa
             </span>
@@ -428,39 +428,40 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
               <>
                 <span aria-hidden="true">·</span>
                 <span className="text-theme-primary font-medium tabular-nums">
-                  {selectedCountInFilter} dipilih untuk cetak kartu
+                  {selectedCountInFilter} dipilih
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedIds(new Set())}
                   className="underline text-slate-500 hover:text-slate-800"
                 >
-                  Reset pilihan
+                  Reset
                 </button>
               </>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <span>Baris per halaman:</span>
+            <span className="hidden sm:inline">Baris per halaman:</span>
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
-              className="px-2 py-1 border border-slate-300 rounded-lg bg-white text-slate-800 font-mono-tabular"
+              aria-label="Baris per halaman"
+              className="px-2.5 py-1 border border-slate-200 rounded-lg bg-white text-slate-800 font-mono-tabular"
             >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
+              <option value={10}>10 / hal</option>
+              <option value={25}>25 / hal</option>
+              <option value={50}>50 / hal</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Students Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      {/* Students List (Mobile Cards + Desktop Table) */}
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm overflow-hidden">
         {paginatedSiswa.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
               <Users className="w-6 h-6" />
             </div>
             <div>
@@ -487,122 +488,213 @@ export const DataSiswaPage: React.FC<DataSiswaPageProps> = ({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4 w-10">
-                    <input
-                      type="checkbox"
-                      checked={allOnPageSelected}
-                      onChange={toggleSelectPage}
-                      aria-label="Pilih semua siswa di halaman ini"
-                      className="rounded border-slate-300"
-                    />
-                  </th>
-                  <th className="py-3 px-3 w-12">No</th>
-                  <th className="py-3 px-4">NISN</th>
-                  <th className="py-3 px-4">Nama Lengkap</th>
-                  <th className="py-3 px-4">Kelas</th>
-                  <th className="py-3 px-4">L/P</th>
-                  <th className="py-3 px-4">Orang Tua / Wali</th>
-                  <th className="py-3 px-4 text-right w-44">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+          <>
+            {/* Mobile Vertical Student Cards */}
+            <div className="md:hidden">
+              <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allOnPageSelected}
+                    onChange={toggleSelectPage}
+                    className="rounded border-slate-300"
+                  />
+                  Pilih semua di halaman ini
+                </label>
+              </div>
+              <div className="divide-y divide-slate-100">
                 {paginatedSiswa.map((siswa, idx) => {
                   const key = getRowKey(siswa);
                   const rowNum = (safePage - 1) * pageSize + idx + 1;
                   const checked = selectedIds.has(key);
 
                   return (
-                    <tr
-                      key={key}
-                      className={`transition-colors ${
-                        checked ? 'bg-theme-soft/50' : 'hover:bg-slate-50/80'
+                    <div
+                      key={`mob-${key}`}
+                      className={`p-3.5 flex items-center justify-between gap-2.5 transition-colors ${
+                        checked ? 'bg-blue-50/50' : ''
                       }`}
                     >
-                      <td className="py-2.5 px-4">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleSelectOne(siswa)}
                           aria-label={`Pilih ${siswa.nama}`}
-                          className="rounded border-slate-300"
+                          className="mt-1 rounded border-slate-300 shrink-0"
                         />
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-500 tabular-nums">{rowNum}</td>
-                      <td className="py-2.5 px-4 font-mono-tabular text-xs font-medium text-slate-800">
-                        {siswa.nisn || '-'}
-                      </td>
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">{siswa.nama}</td>
-                      <td className="py-2.5 px-4 text-slate-700 font-medium">{siswa.kelas || '-'}</td>
-                      <td className="py-2.5 px-4 text-slate-600">{siswa.jenis_kelamin === 'P' ? 'P' : 'L'}</td>
-                      <td className="py-2.5 px-4 text-xs text-slate-600">
-                        <div>{siswa.nama_ortu || '-'}</div>
-                        {siswa.no_hp_ortu && (
-                          <div className="font-mono-tabular text-slate-400">{siswa.no_hp_ortu}</div>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-4 text-right">
-                        <div className="inline-flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openQrPreview([siswa])}
-                            title="Cetak Kartu QR Siswa"
-                            className="p-1.5 text-slate-600 hover:text-theme-primary hover:bg-slate-100 rounded-lg transition-colors"
-                          >
-                            <QrCode className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openEditSiswa(siswa)}
-                            title="Edit Siswa"
-                            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(siswa)}
-                            title="Hapus Siswa"
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-semibold text-slate-400 tabular-nums shrink-0">
+                              {rowNum}.
+                            </span>
+                            <p className="text-sm font-semibold text-slate-900 truncate">
+                              {siswa.nama}
+                            </p>
+                          </div>
+                          <p className="text-xs text-slate-500 font-mono-tabular truncate">
+                            {siswa.nisn || '-'} · Kelas {siswa.kelas || '-'} ·{' '}
+                            {siswa.jenis_kelamin === 'P' ? 'P' : 'L'}
+                          </p>
+                          {(siswa.nama_ortu || siswa.no_hp_ortu) && (
+                            <p className="text-[11px] text-slate-400 truncate">
+                              Wali: {siswa.nama_ortu || '-'}
+                              {siswa.no_hp_ortu ? ` (${siswa.no_hp_ortu})` : ''}
+                            </p>
+                          )}
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openQrPreview([siswa])}
+                          title="Cetak Kartu QR Siswa"
+                          className="w-9 h-9 inline-flex items-center justify-center text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+                        >
+                          <QrCode className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditSiswa(siswa)}
+                          title="Edit Siswa"
+                          className="w-9 h-9 inline-flex items-center justify-center text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(siswa)}
+                          title="Hapus Siswa"
+                          className="w-9 h-9 inline-flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4 w-10">
+                      <input
+                        type="checkbox"
+                        checked={allOnPageSelected}
+                        onChange={toggleSelectPage}
+                        aria-label="Pilih semua siswa di halaman ini"
+                        className="rounded border-slate-300"
+                      />
+                    </th>
+                    <th className="py-3 px-3 w-12">No</th>
+                    <th className="py-3 px-4">NISN</th>
+                    <th className="py-3 px-4">Nama Lengkap</th>
+                    <th className="py-3 px-4">Kelas</th>
+                    <th className="py-3 px-4">L/P</th>
+                    <th className="py-3 px-4">Orang Tua / Wali</th>
+                    <th className="py-3 px-4 text-right w-44">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {paginatedSiswa.map((siswa, idx) => {
+                    const key = getRowKey(siswa);
+                    const rowNum = (safePage - 1) * pageSize + idx + 1;
+                    const checked = selectedIds.has(key);
+
+                    return (
+                      <tr
+                        key={key}
+                        className={`transition-colors ${
+                          checked ? 'bg-theme-soft/50' : 'hover:bg-slate-50/80'
+                        }`}
+                      >
+                        <td className="py-2.5 px-4">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleSelectOne(siswa)}
+                            aria-label={`Pilih ${siswa.nama}`}
+                            className="rounded border-slate-300"
+                          />
+                        </td>
+                        <td className="py-2.5 px-3 text-slate-500 tabular-nums">{rowNum}</td>
+                        <td className="py-2.5 px-4 font-mono-tabular text-xs font-medium text-slate-800">
+                          {siswa.nisn || '-'}
+                        </td>
+                        <td className="py-2.5 px-4 font-semibold text-slate-900">{siswa.nama}</td>
+                        <td className="py-2.5 px-4 text-slate-700 font-medium">{siswa.kelas || '-'}</td>
+                        <td className="py-2.5 px-4 text-slate-600">{siswa.jenis_kelamin === 'P' ? 'P' : 'L'}</td>
+                        <td className="py-2.5 px-4 text-xs text-slate-600">
+                          <div>{siswa.nama_ortu || '-'}</div>
+                          {siswa.no_hp_ortu && (
+                            <div className="font-mono-tabular text-slate-400">{siswa.no_hp_ortu}</div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openQrPreview([siswa])}
+                              title="Cetak Kartu QR Siswa"
+                              className="p-1.5 text-slate-600 hover:text-theme-primary hover:bg-slate-100 rounded-lg transition-colors"
+                            >
+                              <QrCode className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditSiswa(siswa)}
+                              title="Edit Siswa"
+                              className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(siswa)}
+                              title="Hapus Siswa"
+                              className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Pagination Footer */}
         {filteredSiswa.length > 0 && (
-          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-4 text-xs text-slate-600">
+          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2 text-xs text-slate-600">
             <span className="tabular-nums">
-              Halaman <strong>{safePage}</strong> dari <strong>{totalPages}</strong>
+              Hal. <strong>{safePage}</strong> / <strong>{totalPages}</strong>
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                Sebelumnya
+                <span className="hidden sm:inline">Sebelumnya</span>
               </button>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:opacity-40"
               >
-                Berikutnya
+                <span className="hidden sm:inline">Berikutnya</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>

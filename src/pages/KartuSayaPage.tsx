@@ -105,10 +105,10 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
   const statusText = todayRecord ? normalizeAttendanceStatus(todayRecord.status) : 'Belum Absen';
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6">
       {/* Today Attendance Status or Holiday Banner */}
       {holidayInfo.isHoliday ? (
-        <div className="bg-red-600 text-white rounded-2xl p-5 flex items-center justify-between gap-4 no-print">
+        <div className="bg-rose-600 text-white rounded-2xl shadow-sm p-5 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
               <CalendarOff className="w-5 h-5" />
@@ -122,17 +122,17 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 no-print">
+        <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4 no-print">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900">Absensi Saya Hari Ini</h2>
               <p className="text-xs text-slate-500">{formatIsoToIndonesian(todayIso)}</p>
             </div>
             {loadingStatus ? (
-              <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
             ) : (
               <span
-                className={`px-3 py-1 rounded-lg text-xs font-bold ${
+                className={`px-3 py-1 rounded-xl text-xs font-bold ${
                   statusText === 'Hadir'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : statusText === 'Sakit'
@@ -140,7 +140,7 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
                       : statusText === 'Izin'
                         ? 'bg-amber-50 text-amber-800 border border-amber-200'
                         : statusText === 'Alpa'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                           : 'bg-slate-100 text-slate-700 border border-slate-200'
                 }`}
               >
@@ -150,8 +150,8 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs text-slate-500">Jam Datang</p>
+            <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+              <p className="text-xs text-blue-700 font-medium">Jam Datang</p>
               <p className="text-lg font-bold font-mono-tabular text-slate-900 mt-0.5">
                 {todayRecord?.jam_datang || '--:--'}
               </p>
@@ -159,8 +159,8 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
                 <p className="text-[11px] text-slate-600 mt-0.5">{todayRecord.keterangan_waktu}</p>
               )}
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-xs text-slate-500">Jam Pulang</p>
+            <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <p className="text-xs text-indigo-700 font-medium">Jam Pulang</p>
               <p className="text-lg font-bold font-mono-tabular text-slate-900 mt-0.5">
                 {todayRecord?.jam_pulang || '--:--'}
               </p>
@@ -173,20 +173,20 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
       )}
 
       {/* Printable Digital ID Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 no-print">
+      <div className="bg-white border border-blue-100/80 rounded-2xl shadow-sm p-4 sm:p-6 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 no-print">
           <div>
             <h2 className="text-base font-bold text-slate-900">Kartu Pelajar Digital</h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Tunjukkan QR Code di bawah ini pada kamera absensi sekolah
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloading}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all disabled:opacity-60"
             >
               {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
               Unduh PDF
@@ -194,7 +194,7 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50"
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50"
             >
               <Printer className="w-4 h-4" />
               Cetak
@@ -204,11 +204,8 @@ export const KartuSayaPage: React.FC<KartuSayaPageProps> = ({
 
         {/* Visual Student ID Card (also print target) */}
         <div id="print-kartu-area">
-          <div className="max-w-md mx-auto border border-slate-300 rounded-2xl overflow-hidden shadow-sm bg-white">
-            <div
-              className="px-5 py-4 text-white flex items-center gap-3"
-              style={{ backgroundColor: 'var(--theme-primary)' }}
-            >
+          <div className="max-w-md mx-auto border border-slate-200 rounded-2xl overflow-hidden shadow-sm bg-white">
+            <div className="px-5 py-4 text-white flex items-center gap-3 bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600">
               <SchoolLogo
                 logoUrl={pengaturan.logo_url}
                 schoolName={pengaturan.nama_lembaga}
