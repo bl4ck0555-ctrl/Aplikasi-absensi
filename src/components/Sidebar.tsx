@@ -9,9 +9,11 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  UserCheck,
   Users,
 } from 'lucide-react';
-import { NavPage, Pengaturan, UserRole } from '../types';
+import { NavPage, Pengaturan, UserRole, UserSession } from '../types';
+import { getTeacherIdentityLabel } from '../utils/teacherScope';
 import { SchoolLogo } from './SchoolLogo';
 
 export interface NavItemConfig {
@@ -37,10 +39,6 @@ const MENU_BY_ROLE: Record<UserRole, NavItemConfig[]> = {
     { id: 'monitoring', label: 'Monitoring', icon: Activity },
     { id: 'laporan', label: 'Laporan', icon: FileBarChart2 },
   ],
-  wakel: [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'laporan', label: 'Laporan', icon: FileBarChart2 },
-  ],
   siswa: [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'kartu-saya', label: 'Kartu Saya', icon: IdCard },
@@ -52,7 +50,7 @@ export function getAllowedPagesForRole(role: UserRole): NavItemConfig[] {
 }
 
 interface SidebarProps {
-  role: UserRole;
+  session: UserSession;
   activePage: NavPage;
   pengaturan: Pengaturan;
   onSelectPage: (page: NavPage) => void;
@@ -60,14 +58,14 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  role,
+  session,
   activePage,
   pengaturan,
   onSelectPage,
   onLogout,
 }) => {
-  const navItems = getAllowedPagesForRole(role);
-
+  const navItems = getAllowedPagesForRole(session.role);
+  const identityLabel = getTeacherIdentityLabel(session);
   const isDefaultBlue = !pengaturan.tema_warna || pengaturan.tema_warna === 'biru';
 
   return (
@@ -120,8 +118,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* Logout Footer */}
-      <div className="p-3 border-t border-white/10">
+      {/* Profile Identity Badge & Logout Footer */}
+      <div className="p-3 border-t border-white/10 space-y-2">
+        <div className="px-3 py-2.5 rounded-xl bg-white/10 border border-white/10 space-y-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <UserCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+            <p className="text-xs font-bold text-white truncate">{session.nama}</p>
+          </div>
+          <p
+            className="text-[11px] font-medium text-sky-200 leading-snug line-clamp-2"
+            title={identityLabel}
+          >
+            {identityLabel}
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={onLogout}

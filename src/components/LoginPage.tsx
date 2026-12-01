@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ShieldCheck,
   User,
+  UserCheck,
 } from 'lucide-react';
 import { loginSiswa, loginStaff } from '../services/gasApi';
 import { Pengaturan, UserSession } from '../types';
@@ -32,7 +33,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onOpenConnection,
   onLoginSuccess,
 }) => {
-  const [activeTab, setActiveTab] = useState<'siswa' | 'staff'>('siswa');
+  const [activeTab, setActiveTab] = useState<'siswa' | 'guru' | 'admin'>('siswa');
   const [nisn, setNisn] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -59,7 +60,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         const session = await loginSiswa(apiUrl, nisn);
         onLoginSuccess(session);
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Login siswa gagal. Periksa kembali NISN Anda.');
+        setErrorMsg(err instanceof Error ? err.message : 'Login murid gagal. Periksa kembali NISN Anda.');
       } finally {
         setSubmitting(false);
       }
@@ -70,11 +71,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       }
       setSubmitting(true);
       try {
-        const session = await loginStaff(apiUrl, username, password);
+        const session = await loginStaff(apiUrl, username, password, activeTab);
         onLoginSuccess(session);
       } catch (err) {
         setErrorMsg(
-          err instanceof Error ? err.message : 'Login gagal. Periksa kembali username dan password Anda.'
+          err instanceof Error
+            ? err.message
+            : `Login ${activeTab === 'admin' ? 'Admin' : 'Guru'} gagal. Periksa kembali username dan password Anda.`
         );
       } finally {
         setSubmitting(false);
@@ -171,9 +174,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </p>
               </div>
 
-              {/* 2 Login Tabs */}
+              {/* 3 Login Tabs: Murid, Guru, Admin */}
               <div
-                className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5"
+                className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl mb-5"
                 role="tablist"
                 aria-label="Jenis Login"
               >
@@ -185,31 +188,48 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setActiveTab('siswa');
                     setErrorMsg('');
                   }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                     activeTab === 'siswa'
-                      ? 'bg-white text-blue-700 shadow-xs'
+                      ? 'bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <GraduationCap className="w-4 h-4" />
-                  <span>Siswa</span>
+                  <GraduationCap className="w-4 h-4 shrink-0" />
+                  <span>Murid</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === 'staff'}
+                  aria-selected={activeTab === 'guru'}
                   onClick={() => {
-                    setActiveTab('staff');
+                    setActiveTab('guru');
                     setErrorMsg('');
                   }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
-                    activeTab === 'staff'
-                      ? 'bg-white text-blue-700 shadow-xs'
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                    activeTab === 'guru'
+                      ? 'bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Guru / Admin</span>
+                  <UserCheck className="w-4 h-4 shrink-0" />
+                  <span>Guru</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'admin'}
+                  onClick={() => {
+                    setActiveTab('admin');
+                    setErrorMsg('');
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                    activeTab === 'admin'
+                      ? 'bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Admin</span>
                 </button>
               </div>
 
@@ -307,10 +327,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-theme-primary rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
+                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-blue-700 to-blue-600 hover:brightness-95 rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 disabled:opacity-60 mt-2"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {activeTab === 'siswa' ? 'Masuk sebagai Siswa' : 'Masuk sebagai Guru / Admin'}
+                  {activeTab === 'siswa'
+                    ? 'Masuk sebagai Murid'
+                    : activeTab === 'guru'
+                      ? 'Masuk sebagai Guru'
+                      : 'Masuk sebagai Admin'}
                 </button>
               </form>
             </div>

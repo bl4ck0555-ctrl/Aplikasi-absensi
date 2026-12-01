@@ -26,6 +26,13 @@ import {
   isDateHoliday,
   normalizeAttendanceStatus,
 } from '../utils/attendance';
+import {
+  formatKelasLabel,
+  getTeacherAssignedClasses,
+  getTeacherIdentityLabel,
+  matchesAnyClass,
+  matchesClass,
+} from '../utils/teacherScope';
 
 interface DashboardPageProps {
   apiUrl: string;
@@ -68,21 +75,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     [todayIso, jadwal, hariLibur]
   );
 
-  const teacherClassFilter = useMemo(() => {
-    if (session.role === 'guru' || session.role === 'wakel') {
-      return (session.kelas_binaan || session.wali_kelas_dari || '').trim();
-    }
-    return '';
-  }, [session]);
+  const assignedClasses = useMemo(() => getTeacherAssignedClasses(session), [session]);
+  const teacherIdentityLabel = useMemo(() => getTeacherIdentityLabel(session), [session]);
+
+  const [selectedGuruClass, setSelectedGuruClass] = useState<string>('ALL_ASSIGNED');
+
+  useEffect(() => {
+    setSelectedGuruClass('ALL_ASSIGNED');
+  }, [session.id, session.role, session.kelas_binaan]);
+
+  const activeScopeLabel = useMemo(() => {
+    if (session.role !== 'guru' || assignedClasses.length === 0) return 'Seluruh kelas';
+    if (assignedClasses.length === 1) return formatKelasLabel(assignedClasses[0]);
+    if (selectedGuruClass === 'ALL_ASSIGNED') return 'Semua Kelas Ampuan';
+    return formatKelasLabel(selectedGuruClass);
+  }, [session.role, assignedClasses, selectedGuruClass]);
 
   const scopedSiswa = useMemo(() => {
-    if ((session.role === 'guru' || session.role === 'wakel') && teacherClassFilter) {
-      return siswa.filter(
-        (s) => s.kelas.trim().toLowerCase() === teacherClassFilter.toLowerCase()
-      );
+    if (session.role !== 'guru' || assignedClasses.length === 0) return siswa;
+    if (assignedClasses.length === 1) {
+      return siswa.filter((s) => matchesClass(s.kelas, assignedClasses[0]));
     }
-    return siswa;
-  }, [siswa, session.role, teacherClassFilter]);
+    if (selectedGuruClass === 'ALL_ASSIGNED') {
+      return siswa.filter((s) => matchesAnyClass(s.kelas, assignedClasses));
+    }
+    return siswa.filter((s) => matchesClass(s.kelas, selectedGuruClass));
+  }, [siswa, session.role, assignedClasses, selectedGuruClass]);
 
   const absensiByNisn = useMemo(() => {
     const map = new Map<string, AbsensiRecord>();
@@ -210,11 +228,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-blue-100">
               <span>{formatIsoToIndonesian(todayIso)}</span>
-              {teacherClassFilter && (
+              {session.role === 'guru' && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-white font-semibold">
-                    Kelas Binaan: {teacherClassFilter}
+                  <span className="text-white font-semibold bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-lg">
+                    {teacherIdentityLabel}
                   </span>
                 </>
               )}
@@ -355,7 +373,44 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       ) : (
         <>
-          {/* ROLE ADMIN, GURU, WAKEL: 5 Kartu Statistik Variasi Gradasi Harmonis */}
+          {/* Guru Mapel (> 1 kelas): Pil/Tab Switcher Kelas Ampuan */}
+          {session.role === 'guru' && assignedClasses.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 bg-white border border-blue-100/80 rounded-2xl shadow-xs p-2.5">
+              <span className="text-xs font-semibold text-slate-500 px-2">
+                Filter Kelas Ampuan:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedGuruClass('ALL_ASSIGNED')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
+                  selectedGuruClass === 'ALL_ASSIGNED'
+                    ? 'bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Semua Kelas Ampuan
+              </button>
+              {assignedClasses.map((cls) => {
+                const isActive = selectedGuruClass === cls;
+                return (
+                  <button
+                    key={cls}
+                    type="button"
+                    onClick={() => setSelectedGuruClass(cls)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
+                      isActive
+                        ? 'bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {formatKelasLabel(cls)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* ROLE ADMIN & GURU: 5 Kartu Statistik Variasi Gradasi Harmonis */}
           {pengaturan.tampilkan_statistik && (
             <section
               className="grid grid-cols-2 md:grid-cols-5 gap-3"
@@ -371,7 +426,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
                 <p className="text-2xl sm:text-3xl font-bold text-indigo-950 tabular-nums">{stats.total}</p>
                 <p className="text-[11px] text-indigo-700/90 truncate">
-                  {teacherClassFilter ? `Kelas ${teacherClassFilter}` : 'Seluruh kelas'}
+                  {activeScopeLabel}
                 </p>
               </div>
 
@@ -441,8 +496,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     Grafik Kehadiran Hari Ini
                   </h3>
                   <p className="text-xs text-slate-500 truncate">
-                    {formatIsoToIndonesian(todayIso)}
-                    {teacherClassFilter ? ` · Kelas ${teacherClassFilter}` : ''}
+                    {formatIsoToIndonesian(todayIso)} · {activeScopeLabel}
                   </p>
                 </div>
                 <span className="text-xs font-mono-tabular text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg shrink-0">
@@ -480,7 +534,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </section>
           )}
 
-          {/* Quick Actions: Admin gets full Akses Cepat; Guru & Wakel get their accessible shortcuts */}
+          {/* Quick Actions: Admin gets full Akses Cepat; Guru gets their accessible shortcuts */}
           {session.role === 'admin' ? (
             <section className="space-y-3">
               <h3 className="text-sm font-bold text-slate-700">Akses Cepat Administrator</h3>
@@ -511,36 +565,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </section>
           ) : (
             <section className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-700">Akses Cepat</h3>
+              <h3 className="text-sm font-bold text-slate-700">Akses Cepat Guru</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                {session.role === 'guru' && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('daftar-hadir')}
-                      className="bg-white rounded-2xl shadow-sm border border-blue-100/80 hover:border-blue-300 p-4 sm:p-5 text-left flex items-center justify-between gap-3"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">Daftar Hadir &amp; Scan QR</p>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Input presensi kelas {teacherClassFilter || 'aktif'}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-blue-600 shrink-0" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('monitoring')}
-                      className="bg-white rounded-2xl shadow-sm border border-blue-100/80 hover:border-blue-300 p-4 sm:p-5 text-left flex items-center justify-between gap-3"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">Monitoring</p>
-                        <p className="text-xs text-slate-500 mt-0.5">Pantau kehadiran siswa hari ini</p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-blue-600 shrink-0" />
-                    </button>
-                  </>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('daftar-hadir')}
+                  className="bg-white rounded-2xl shadow-sm border border-blue-100/80 hover:border-blue-300 p-4 sm:p-5 text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Daftar Hadir &amp; Scan QR</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Input presensi ({activeScopeLabel})
+                    </p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-blue-600 shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('monitoring')}
+                  className="bg-white rounded-2xl shadow-sm border border-blue-100/80 hover:border-blue-300 p-4 sm:p-5 text-left flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Monitoring</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Pantau kehadiran siswa hari ini</p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-blue-600 shrink-0" />
+                </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('laporan')}

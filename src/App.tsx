@@ -213,6 +213,8 @@ export default function App() {
           <PengaturanPage
             apiUrl={apiUrl}
             pengaturan={db.pengaturan}
+            kelasList={db.kelas}
+            siswaList={db.siswa}
             onSaved={handlePengaturanSaved}
             onNotify={notify}
           />
@@ -281,7 +283,7 @@ export default function App() {
       ) : (
         <div className="min-h-screen w-full max-w-full overflow-x-hidden md:flex md:h-screen md:overflow-hidden bg-[#F4F7FB]">
           <Sidebar
-            role={session.role}
+            session={session}
             activePage={activePage}
             pengaturan={db.pengaturan}
             onSelectPage={setActivePage}

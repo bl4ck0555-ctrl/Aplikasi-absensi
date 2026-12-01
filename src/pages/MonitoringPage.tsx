@@ -10,6 +10,11 @@ import {
 import { getAbsensiApi, updateStatusAbsensiApi } from '../services/gasApi';
 import { AbsensiRecord, Kelas, Siswa, UserSession } from '../types';
 import { getTodayIso, normalizeAttendanceStatus } from '../utils/attendance';
+import {
+  formatKelasLabel,
+  getTeacherAssignedClasses,
+  matchesClass,
+} from '../utils/teacherScope';
 
 interface MonitoringPageProps {
   apiUrl: string;
@@ -28,13 +33,15 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
   siswaList,
   onNotify,
 }) => {
-  const lockedTeacherClass =
-    session.role === 'guru'
-      ? (session.kelas_binaan || session.wali_kelas_dari || '').trim()
-      : '';
+  const assignedClasses = useMemo(() => getTeacherAssignedClasses(session), [session]);
+  const isSingleLockedGuru = session.role === 'guru' && assignedClasses.length === 1;
+  const isMultiAssignedGuru = session.role === 'guru' && assignedClasses.length > 1;
+  const lockedTeacherClass = isSingleLockedGuru ? assignedClasses[0] : '';
 
   const [tanggal, setTanggal] = useState<string>(() => getTodayIso());
-  const [kelasFilter, setKelasFilter] = useState<string>(() => lockedTeacherClass || 'ALL');
+  const [kelasFilter, setKelasFilter] = useState<string>(() =>
+    isSingleLockedGuru || isMultiAssignedGuru ? assignedClasses[0] : 'ALL'
+  );
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [pageSize, setPageSize] = useState(15);
@@ -45,10 +52,14 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
   const [updatingNisn, setUpdatingNisn] = useState<string | null>(null);
 
   useEffect(() => {
-    if (lockedTeacherClass) {
-      setKelasFilter(lockedTeacherClass);
+    if (isSingleLockedGuru) {
+      setKelasFilter(assignedClasses[0]);
+    } else if (isMultiAssignedGuru) {
+      setKelasFilter((prev) =>
+        assignedClasses.some((c) => matchesClass(c, prev)) ? prev : assignedClasses[0]
+      );
     }
-  }, [lockedTeacherClass]);
+  }, [isSingleLockedGuru, isMultiAssignedGuru, assignedClasses]);
 
   const loadMonitoring = useCallback(async () => {
     if (!apiUrl || !tanggal) return;
@@ -78,6 +89,11 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
   }, [kelasList, siswaList]);
 
+  const selectableClasses = useMemo(() => {
+    if (isMultiAssignedGuru) return assignedClasses;
+    return availableClasses;
+  }, [isMultiAssignedGuru, assignedClasses, availableClasses]);
+
   const absensiByNisn = useMemo(() => {
     const map = new Map<string, AbsensiRecord>();
     absensiList.forEach((rec) => {
@@ -103,10 +119,7 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
         };
       })
       .filter((row) => {
-        if (
-          activeKelas !== 'ALL' &&
-          row.siswa.kelas.trim().toLowerCase() !== activeKelas.toLowerCase()
-        ) {
+        if (activeKelas !== 'ALL' && !matchesClass(row.siswa.kelas, activeKelas)) {
           return false;
         }
         if (statusFilter !== 'ALL' && row.status !== statusFilter) {
@@ -193,10 +206,10 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
               />
             </div>
 
-            {lockedTeacherClass ? (
+            {isSingleLockedGuru ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold bg-blue-50 border border-blue-100 rounded-xl text-blue-800">
                 <Lock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                <span className="truncate">Kelas {lockedTeacherClass}</span>
+                <span className="truncate">{formatKelasLabel(lockedTeacherClass)}</span>
               </div>
             ) : (
               <select
@@ -205,10 +218,10 @@ export const MonitoringPage: React.FC<MonitoringPageProps> = ({
                 aria-label="Filter kelas"
                 className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
               >
-                <option value="ALL">Semua Kelas</option>
-                {availableClasses.map((c) => (
+                {!isMultiAssignedGuru && <option value="ALL">Semua Kelas</option>}
+                {selectableClasses.map((c) => (
                   <option key={c} value={c}>
-                    Kelas {c}
+                    {formatKelasLabel(c)}
                   </option>
                 ))}
               </select>

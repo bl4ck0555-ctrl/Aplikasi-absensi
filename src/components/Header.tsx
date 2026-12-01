@@ -1,6 +1,7 @@
 import React from 'react';
 import { Database, RefreshCw } from 'lucide-react';
-import { NavPage, Pengaturan, UserRole, UserSession } from '../types';
+import { NavPage, Pengaturan, UserSession } from '../types';
+import { formatKelasLabel, getTeacherIdentityLabel } from '../utils/teacherScope';
 import { SchoolLogo } from './SchoolLogo';
 
 const PAGE_TITLES: Record<NavPage, string> = {
@@ -13,13 +14,6 @@ const PAGE_TITLES: Record<NavPage, string> = {
   'kelola-absen': 'Kelola Absen & Jadwal',
   pengaturan: 'Pengaturan Lembaga & Tampilan',
   'kartu-saya': 'Kartu Pelajar Saya',
-};
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  admin: 'Administrator',
-  guru: 'Guru',
-  wakel: 'Wali Kelas',
-  siswa: 'Siswa',
 };
 
 interface HeaderProps {
@@ -111,13 +105,16 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="h-6 w-px bg-blue-100" aria-hidden="true" />
 
-          <div className="flex flex-col items-end min-w-0 max-w-[180px]">
+          <div className="flex flex-col items-end min-w-0 max-w-[230px]">
             <span className="text-xs font-semibold text-slate-900 truncate w-full text-right">
               {session.nama}
             </span>
-            <span className="text-[11px] text-slate-500">
-              {ROLE_LABELS[session.role]}
-              {session.kelas ? ` · ${session.kelas}` : ''}
+            <span className="text-[11px] text-slate-500 truncate w-full text-right">
+              {session.role === 'guru'
+                ? getTeacherIdentityLabel(session)
+                : session.role === 'siswa'
+                  ? `Murid${session.kelas ? ` · ${formatKelasLabel(session.kelas)}` : ''}`
+                  : 'Administrator'}
             </span>
           </div>
         </div>

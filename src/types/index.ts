@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'guru' | 'wakel' | 'siswa';
+export type UserRole = 'admin' | 'guru' | 'siswa';
 
 export type ThemeKey = 'indigo' | 'emerald' | 'biru' | 'ungu' | 'teal';
 
@@ -69,6 +69,15 @@ export interface UserSession {
   jenis_kelamin?: string;
   wali_kelas_dari?: string;
   kelas_binaan?: string;
+}
+
+export interface StaffAccount {
+  id?: string;
+  nama: string;
+  username: string;
+  password: string;
+  role: 'admin' | 'guru';
+  kelas_binaan: string;
 }
 
 export type AttendanceMode = 'DATANG' | 'PULANG';

@@ -30,6 +30,11 @@ import {
   LaporanMode,
   exportLaporanExcelFormatted,
 } from '../utils/exportLaporanExcel';
+import {
+  formatKelasLabel,
+  getTeacherAssignedClasses,
+  matchesClass,
+} from '../utils/teacherScope';
 
 interface LaporanPageProps {
   apiUrl: string;
@@ -52,19 +57,20 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
   hariLibur,
   onNotify,
 }) => {
-  const lockedTeacherClass =
-    session.role === 'guru' || session.role === 'wakel'
-      ? (session.kelas_binaan || session.wali_kelas_dari || '').trim()
-      : '';
+  const assignedClasses = useMemo(() => getTeacherAssignedClasses(session), [session]);
+  const isSingleLockedGuru = session.role === 'guru' && assignedClasses.length === 1;
+  const isMultiAssignedGuru = session.role === 'guru' && assignedClasses.length > 1;
+  const lockedTeacherClass = isSingleLockedGuru ? assignedClasses[0] : '';
 
   const todayIso = getTodayIso();
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
 
   const [mode, setMode] = useState<LaporanMode>('harian');
-  const [kelasFilter, setKelasFilter] = useState<string>(() =>
-    lockedTeacherClass || (kelasList[0]?.nama_kelas || 'ALL')
-  );
+  const [kelasFilter, setKelasFilter] = useState<string>(() => {
+    if (isSingleLockedGuru || isMultiAssignedGuru) return assignedClasses[0];
+    return kelasList[0]?.nama_kelas || 'ALL';
+  });
 
   const [dailyDate, setDailyDate] = useState<string>(todayIso);
   const [weeklyStartDate, setWeeklyStartDate] = useState<string>(todayIso);
@@ -84,10 +90,14 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    if (lockedTeacherClass) {
-      setKelasFilter(lockedTeacherClass);
+    if (isSingleLockedGuru) {
+      setKelasFilter(assignedClasses[0]);
+    } else if (isMultiAssignedGuru) {
+      setKelasFilter((prev) =>
+        assignedClasses.some((c) => matchesClass(c, prev)) ? prev : assignedClasses[0]
+      );
     }
-  }, [lockedTeacherClass]);
+  }, [isSingleLockedGuru, isMultiAssignedGuru, assignedClasses]);
 
   const availableClasses = useMemo(() => {
     const set = new Set<string>();
@@ -95,6 +105,11 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
     siswaList.forEach((s) => s.kelas && set.add(s.kelas));
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
   }, [kelasList, siswaList]);
+
+  const selectableClasses = useMemo(() => {
+    if (isMultiAssignedGuru) return assignedClasses;
+    return availableClasses;
+  }, [isMultiAssignedGuru, assignedClasses, availableClasses]);
 
   const activeDates = useMemo(() => {
     if (mode === 'harian') return [dailyDate];
@@ -131,9 +146,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
 
   const scopedSiswa = useMemo(() => {
     if (effectiveKelasFilter === 'ALL') return siswaList;
-    return siswaList.filter(
-      (s) => s.kelas.trim().toLowerCase() === effectiveKelasFilter.toLowerCase()
-    );
+    return siswaList.filter((s) => matchesClass(s.kelas, effectiveKelasFilter));
   }, [siswaList, effectiveKelasFilter]);
 
   const recordLookup = useMemo(() => {
@@ -168,9 +181,7 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
   }, [scopedSiswa, activeDates, recordLookup]);
 
   const openExportDialog = () => {
-    const matchedClass = kelasList.find(
-      (k) => k.nama_kelas.trim().toLowerCase() === effectiveKelasFilter.toLowerCase()
-    );
+    const matchedClass = kelasList.find((k) => matchesClass(k.nama_kelas, effectiveKelasFilter));
     setGuruNama(matchedClass?.wali_kelas || (session.role !== 'admin' ? session.nama : ''));
     setGuruNip('');
     setExportModalOpen(true);
@@ -267,10 +278,10 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
 
         {/* Dynamic Period & Class Filters */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
-          {lockedTeacherClass ? (
+          {isSingleLockedGuru ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-blue-50 border border-blue-100 rounded-xl text-blue-800 self-start">
               <Lock className="w-3.5 h-3.5 text-blue-600" />
-              Kelas {lockedTeacherClass}
+              {formatKelasLabel(lockedTeacherClass)}
             </div>
           ) : (
             <select
@@ -279,10 +290,10 @@ export const LaporanPage: React.FC<LaporanPageProps> = ({
               aria-label="Filter kelas laporan"
               className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
             >
-              <option value="ALL">Semua Kelas</option>
-              {availableClasses.map((cls) => (
+              {!isMultiAssignedGuru && <option value="ALL">Semua Kelas</option>}
+              {selectableClasses.map((cls) => (
                 <option key={cls} value={cls}>
-                  Kelas {cls}
+                  {formatKelasLabel(cls)}
                 </option>
               ))}
             </select>

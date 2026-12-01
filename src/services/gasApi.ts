@@ -9,6 +9,7 @@ import {
   Kelas,
   Pengaturan,
   Siswa,
+  StaffAccount,
   UserRole,
   UserSession,
 } from '../types';
@@ -45,7 +46,11 @@ export function getStoredSession(): UserSession | null {
   try {
     const raw = localStorage.getItem(USER_SESSION_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as UserSession;
+    const parsed = JSON.parse(raw) as UserSession & { role?: string };
+    return {
+      ...parsed,
+      role: normalizeRole(parsed.role),
+    };
   } catch {
     return null;
   }
@@ -311,7 +316,6 @@ export function normalizeHariLiburList(raw: unknown): HariLibur[] {
 export function normalizeRole(raw?: unknown): UserRole {
   const val = toStr(raw, 'guru').trim().toLowerCase();
   if (val.includes('admin')) return 'admin';
-  if (val.includes('wakel') || val.includes('wali')) return 'wakel';
   if (val.includes('siswa') || val.includes('murid') || val.includes('student')) return 'siswa';
   return 'guru';
 }
@@ -385,11 +389,12 @@ export async function loginSiswa(apiUrl: string, nisn: string): Promise<UserSess
 export async function loginStaff(
   apiUrl: string,
   username: string,
-  password: string
+  password: string,
+  type: 'guru' | 'admin' = 'guru'
 ): Promise<UserSession> {
   const json = await postGas<Record<string, unknown>>(apiUrl, {
     action: 'login',
-    type: 'staff',
+    type,
     username: username.trim(),
     password,
   });
@@ -399,14 +404,77 @@ export async function loginStaff(
     userObj.kelas_binaan ?? userObj.wali_kelas_dari ?? userObj.kelas,
     ''
   ).trim();
+  const resolvedRole = normalizeRole(userObj.role ?? userObj.jabatan ?? type);
   return {
     id: toStr(userObj.id ?? userObj.username, username.trim()),
     nama: toStr(userObj.nama ?? userObj.nama_lengkap ?? userObj.username, username.trim()),
-    role: normalizeRole(userObj.role ?? userObj.jabatan),
+    role: resolvedRole === 'siswa' ? type : resolvedRole,
     username: toStr(userObj.username, username.trim()),
     wali_kelas_dari: kelasBinaan,
     kelas_binaan: kelasBinaan,
   };
+}
+
+export async function getStaffApi(apiUrl: string): Promise<StaffAccount[]> {
+  const url = buildGetUrl(apiUrl, 'getStaff');
+  const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+  const json = await parseGasResponse(res);
+  assertGasSuccess(json, 'Gagal mengambil daftar akun guru & admin dari Google Sheets.');
+
+  const rawList = Array.isArray(json.data)
+    ? json.data
+    : Array.isArray(json.staff)
+      ? json.staff
+      : Array.isArray(json.users)
+        ? json.users
+        : [];
+
+  return rawList
+    .map((item, idx): StaffAccount | null => {
+      if (!item || typeof item !== 'object') return null;
+      const r = item as Record<string, unknown>;
+      const username = toStr(r.username ?? r.user).trim();
+      const nama = toStr(r.nama ?? r.nama_lengkap ?? r.name ?? username).trim();
+      if (!username && !nama) return null;
+      const roleNormalized = normalizeRole(r.role ?? r.jabatan ?? r.peran);
+      return {
+        id: toStr(r.id, username || `staff-${idx + 1}`),
+        nama: nama || username,
+        username,
+        password: toStr(r.password ?? r.pass ?? r.sandi, ''),
+        role: roleNormalized === 'admin' ? 'admin' : 'guru',
+        kelas_binaan: toStr(r.kelas_binaan ?? r.wali_kelas_dari ?? r.kelas, '').trim(),
+      };
+    })
+    .filter((x): x is StaffAccount => x !== null);
+}
+
+export async function saveStaffApi(
+  apiUrl: string,
+  data: StaffAccount,
+  oldUsername?: string
+): Promise<Record<string, unknown>> {
+  return postGas(apiUrl, {
+    action: 'saveStaff',
+    data: {
+      nama: data.nama.trim(),
+      username: data.username.trim(),
+      password: data.password,
+      role: data.role,
+      kelas_binaan: data.role === 'admin' ? '' : data.kelas_binaan.trim(),
+    },
+    old_username: (oldUsername || '').trim(),
+  });
+}
+
+export async function deleteStaffApi(
+  apiUrl: string,
+  username: string
+): Promise<Record<string, unknown>> {
+  return postGas(apiUrl, {
+    action: 'deleteStaff',
+    username: username.trim(),
+  });
 }
 
 export async function savePengaturanApi(apiUrl: string, data: Pengaturan): Promise<void> {

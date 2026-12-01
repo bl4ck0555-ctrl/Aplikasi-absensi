@@ -144,46 +144,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           </div>
         )}
 
-        {role === 'wakel' && (
-          <div className="grid grid-cols-3 items-center h-16 px-2">
-            {[
-              { id: 'dashboard' as NavPage, label: 'Dashboard', icon: LayoutDashboard },
-              { id: 'laporan' as NavPage, label: 'Laporan', icon: FileBarChart2 },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = activePage === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleSelect(tab.id)}
-                  className={`flex flex-col items-center justify-center min-h-[44px] px-2 py-1 rounded-xl transition-colors ${
-                    active ? 'text-blue-700 font-semibold' : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  <div className={`px-3 py-1 rounded-lg ${active ? 'bg-blue-50 text-blue-700' : ''}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={onLogout}
-              className="flex flex-col items-center justify-center min-h-[44px] px-2 py-1 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
-            >
-              <div className="px-3 py-1 rounded-lg">
-                <LogOut className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">Keluar</span>
-            </button>
-          </div>
-        )}
-
         {role === 'siswa' && (
           <div className="grid grid-cols-3 items-center h-16 px-2">
             {[

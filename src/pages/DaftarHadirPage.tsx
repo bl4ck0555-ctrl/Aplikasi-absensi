@@ -31,6 +31,11 @@ import {
 } from '../types';
 import { getTodayIso, normalizeAttendanceStatus } from '../utils/attendance';
 import { playErrorAudio, playSuccessAudio } from '../utils/audio';
+import {
+  formatKelasLabel,
+  getTeacherAssignedClasses,
+  matchesClass,
+} from '../utils/teacherScope';
 
 interface DaftarHadirPageProps {
   apiUrl: string;
@@ -60,16 +65,17 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
   siswaList,
   onNotify,
 }) => {
-  const lockedTeacherClass =
-    session.role === 'guru'
-      ? (session.kelas_binaan || session.wali_kelas_dari || '').trim()
-      : '';
+  const assignedClasses = useMemo(() => getTeacherAssignedClasses(session), [session]);
+  const isSingleLockedGuru = session.role === 'guru' && assignedClasses.length === 1;
+  const isMultiAssignedGuru = session.role === 'guru' && assignedClasses.length > 1;
+  const lockedTeacherClass = isSingleLockedGuru ? assignedClasses[0] : '';
 
   const [mode, setMode] = useState<AttendanceMode>('DATANG');
   const [tanggal, setTanggal] = useState<string>(() => getTodayIso());
-  const [selectedKelas, setSelectedKelas] = useState<string>(() =>
-    lockedTeacherClass || (kelasList[0]?.nama_kelas || 'ALL')
-  );
+  const [selectedKelas, setSelectedKelas] = useState<string>(() => {
+    if (isSingleLockedGuru || isMultiAssignedGuru) return assignedClasses[0];
+    return kelasList[0]?.nama_kelas || 'ALL';
+  });
 
   const [absensiList, setAbsensiList] = useState<AbsensiRecord[]>([]);
   const [loadingAbsensi, setLoadingAbsensi] = useState(false);
@@ -99,10 +105,14 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
   const processingScanRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (lockedTeacherClass) {
-      setSelectedKelas(lockedTeacherClass);
+    if (isSingleLockedGuru) {
+      setSelectedKelas(assignedClasses[0]);
+    } else if (isMultiAssignedGuru) {
+      setSelectedKelas((prev) =>
+        assignedClasses.some((c) => matchesClass(c, prev)) ? prev : assignedClasses[0]
+      );
     }
-  }, [lockedTeacherClass]);
+  }, [isSingleLockedGuru, isMultiAssignedGuru, assignedClasses]);
 
   const availableClasses = useMemo(() => {
     const set = new Set<string>();
@@ -110,6 +120,11 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
     siswaList.forEach((s) => s.kelas && set.add(s.kelas));
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
   }, [kelasList, siswaList]);
+
+  const selectableClasses = useMemo(() => {
+    if (isMultiAssignedGuru) return assignedClasses;
+    return availableClasses;
+  }, [isMultiAssignedGuru, assignedClasses, availableClasses]);
 
   const loadAbsensi = useCallback(async () => {
     if (!apiUrl || !tanggal) return;
@@ -137,9 +152,7 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
   const filteredSiswa = useMemo(() => {
     const effectiveKelas = lockedTeacherClass || selectedKelas;
     if (!effectiveKelas || effectiveKelas === 'ALL') return siswaList;
-    return siswaList.filter(
-      (s) => s.kelas.trim().toLowerCase() === effectiveKelas.trim().toLowerCase()
-    );
+    return siswaList.filter((s) => matchesClass(s.kelas, effectiveKelas));
   }, [siswaList, selectedKelas, lockedTeacherClass]);
 
   const absensiByNisn = useMemo(() => {
@@ -495,8 +508,11 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
     };
   }, [stopCameraStream]);
 
-  const effectiveKelasDisplay =
-    lockedTeacherClass || (selectedKelas === 'ALL' ? 'Semua Kelas' : selectedKelas);
+  const effectiveKelasDisplay = lockedTeacherClass
+    ? formatKelasLabel(lockedTeacherClass)
+    : selectedKelas === 'ALL'
+      ? 'Semua Kelas'
+      : formatKelasLabel(selectedKelas);
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 sm:space-y-5 w-full">
@@ -533,10 +549,10 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
         {/* Class Filter & Date (2-column grid on mobile) */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto">
           <div className="min-w-0">
-            {lockedTeacherClass ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl text-slate-800 w-full justify-center">
-                <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span className="truncate">{lockedTeacherClass}</span>
+            {isSingleLockedGuru ? (
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-blue-50 border border-blue-100 rounded-xl text-blue-800 w-full justify-center">
+                <Lock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span className="truncate">{formatKelasLabel(lockedTeacherClass)}</span>
               </div>
             ) : (
               <select
@@ -546,10 +562,10 @@ export const DaftarHadirPage: React.FC<DaftarHadirPageProps> = ({
                 onChange={(e) => setSelectedKelas(e.target.value)}
                 className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-600"
               >
-                <option value="ALL">Semua Kelas</option>
-                {availableClasses.map((cls) => (
+                {!isMultiAssignedGuru && <option value="ALL">Semua Kelas</option>}
+                {selectableClasses.map((cls) => (
                   <option key={cls} value={cls}>
-                    Kelas {cls}
+                    {formatKelasLabel(cls)}
                   </option>
                 ))}
               </select>
